@@ -46,6 +46,29 @@ export default {
         headers: { "Content-Type": "application/json", ...corsHeaders() }
       });
     }
+  },
+
+  /**
+   * Cron Trigger handler: Keeps Render backend awake every 10 minutes
+   */
+  async scheduled(event, env, ctx) {
+    const healthUrl = env.RENDER_HEALTH_URL || "https://g-drive-vault-api.onrender.com/api/auth/health";
+    ctx.waitUntil(
+      (async () => {
+        try {
+          const res = await fetch(healthUrl, {
+            method: "GET",
+            headers: {
+              "User-Agent": "DriveVault-Cloudflare-KeepAlive/1.0",
+              "Accept": "application/json"
+            }
+          });
+          console.log(`[Keep-Awake] ${healthUrl} -> ${res.status}`);
+        } catch (err) {
+          console.error("[Keep-Awake] Ping failed:", err);
+        }
+      })()
+    );
   }
 };
 
