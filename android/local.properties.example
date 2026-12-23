@@ -1,0 +1,16 @@
+# Copy this file to android/local.properties and fill in your own values.
+# NEVER commit android/local.properties to Git.
+
+sdk.dir=C\:\\Users\\YOUR_USER\\AppData\\Local\\Android\\Sdk
+
+# Backend & Edge Worker URLs
+DRIVEVAULT_API_BASE_URL=https://your-backend.onrender.com/
+DRIVEVAULT_CLOUDFLARE_WORKER_URL=https://your-worker.workers.dev
+DRIVEVAULT_APP_UPDATE_PRIMARY_URL=
+DRIVEVAULT_GOOGLE_WEB_CLIENT_ID=your_google_web_client_id.apps.googleusercontent.com
+
+# Release Signing Keystore (optional — only needed for release APK/AAB builds)
+DRIVEVAULT_STORE_FILE=drive-vault.jks
+DRIVEVAULT_STORE_PASSWORD=your_store_password
+DRIVEVAULT_KEY_ALIAS=your_key_alias
+DRIVEVAULT_KEY_PASSWORD=your_key_password

@@ -7,10 +7,11 @@ import com.google.android.gms.auth.api.signin.GoogleSignInClient
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.Scope
+import com.rupam.drivevault.BuildConfig
 
 object GoogleAuthHelper {
-    // Exact Web Client ID configured for DriveVault OAuth exchange
-    const val WEB_CLIENT_ID = "443871816940-j8ifmrgsd4f0s1to4bttjm3uh93ujl2l.apps.googleusercontent.com"
+    // Web Client ID injected from android/local.properties via BuildConfig
+    const val WEB_CLIENT_ID = BuildConfig.GOOGLE_WEB_CLIENT_ID
 
     private fun getSignInOptions(): GoogleSignInOptions {
         return GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
@@ -46,7 +47,7 @@ object GoogleAuthHelper {
             }
         } catch (e: ApiException) {
             val msg = when (e.statusCode) {
-                10 -> "Developer Error (code 10): SHA-1 signature mismatch in Google Cloud Console. Register SHA-1: A6:44:9D:F7:5B:8C:EC:AC:A0:6C:9A:C6:87:17:08:7C:E6:4D:E8:F8 for package com.rupam.drivevault"
+                10 -> "Developer Error (code 10): SHA-1 signature mismatch in Google Cloud Console. Register your keystore SHA-1 for package ${BuildConfig.APPLICATION_ID}"
                 12500 -> "Sign in failed (code 12500): Check Google Play Services and OAuth configuration."
                 12501 -> "Sign in cancelled by user."
                 else -> "Google Sign-In error (code ${e.statusCode}): ${e.message}"

@@ -1,5 +1,6 @@
 package com.rupam.drivevault.ui.screens
 
+import com.rupam.drivevault.BuildConfig
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -257,7 +258,7 @@ fun MainAppScreen(
             }.onFailure {
                 val directGoogleUrl = if (!isFolder) repository.getDirectGoogleDownloadUrl(file.id) else null
                 val streamUrl = if (isFolder) {
-                    "https://g-drive-vault-api.onrender.com/api/drive/download/${file.id}"
+                    "${BuildConfig.API_BASE_URL.trimEnd('/')}/api/drive/download/${file.id}"
                 } else {
                     directGoogleUrl ?: repository.getFastStreamUrl(file.id)
                 }

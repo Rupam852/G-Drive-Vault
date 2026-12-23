@@ -9,3 +9,8 @@ coverage/
 
 .vercel
 *.apk
+*.aab
+*.jks
+*.keystore
+android/local.properties
+google-services.json

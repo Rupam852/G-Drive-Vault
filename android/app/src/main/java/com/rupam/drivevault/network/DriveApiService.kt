@@ -1,6 +1,7 @@
 package com.rupam.drivevault.network
 
 import com.google.gson.annotations.SerializedName
+import com.rupam.drivevault.BuildConfig
 import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.RequestBody
@@ -225,7 +226,7 @@ interface DriveApiService {
 // ── RETROFIT CLIENT BUILDER ──
 
 object NetworkClient {
-    const val BASE_URL = "https://g-drive-vault-api.onrender.com/"
+    val BASE_URL: String = BuildConfig.API_BASE_URL.let { if (it.endsWith("/")) it else "$it/" }
 
     var onTokenRefreshed: ((com.rupam.drivevault.auth.AuthTokens) -> Unit)? = null
 

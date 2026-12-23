@@ -3,6 +3,7 @@ package com.rupam.drivevault.repository
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import com.rupam.drivevault.BuildConfig
 import com.rupam.drivevault.auth.AuthManager
 import com.rupam.drivevault.model.*
 import com.rupam.drivevault.network.*
@@ -28,7 +29,7 @@ class DriveRepository(private val authManager: AuthManager) {
 
     companion object {
         // Deployed Cloudflare Worker URL for edge acceleration & zero Render RAM consumption
-        var cloudflareWorkerUrl: String? = "https://drivevault-edge-streamer.rupambairagya07.workers.dev"
+        var cloudflareWorkerUrl: String? = BuildConfig.CLOUDFLARE_WORKER_URL.takeIf { it.isNotBlank() }
     }
 
     fun getStreamUrl(fileId: String, ticket: String): String {
@@ -40,7 +41,7 @@ class DriveRepository(private val authManager: AuthManager) {
             val base = "$cfUrl/stream/$fileId?token=$token"
             if (!refreshToken.isNullOrBlank()) "$base&refresh_token=$refreshToken" else base
         } else {
-            "https://g-drive-vault-api.onrender.com/api/drive/download/$fileId?ticket=$ticket&inline=true"
+            "${BuildConfig.API_BASE_URL.trimEnd('/')}/api/drive/download/$fileId?ticket=$ticket&inline=true"
         }
     }
 
@@ -53,12 +54,12 @@ class DriveRepository(private val authManager: AuthManager) {
             val base = "$cfUrl/stream/$fileId?token=$token"
             if (!refreshToken.isNullOrBlank()) "$base&refresh_token=$refreshToken" else base
         } else {
-            "https://g-drive-vault-api.onrender.com/api/drive/download/$fileId?inline=true"
+            "${BuildConfig.API_BASE_URL.trimEnd('/')}/api/drive/download/$fileId?inline=true"
         }
     }
 
     fun getRenderDownloadUrl(fileId: String, ticket: String): String {
-        return "https://g-drive-vault-api.onrender.com/api/drive/download/$fileId?ticket=$ticket"
+        return "${BuildConfig.API_BASE_URL.trimEnd('/')}/api/drive/download/$fileId?ticket=$ticket"
     }
 
     fun getDirectGoogleDownloadUrl(fileId: String): String? {

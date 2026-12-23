@@ -1,5 +1,6 @@
 package com.rupam.drivevault.ui.screens
 
+import com.rupam.drivevault.BuildConfig
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -79,23 +80,31 @@ fun ServerCheckScreen(
                         .connectTimeout(8, TimeUnit.SECONDS)
                         .readTimeout(8, TimeUnit.SECONDS)
                         .build()
-                    val req = Request.Builder()
-                        .url("https://drivevault-edge-streamer.rupambairagya07.workers.dev/")
-                        .get()
-                        .build()
-                    val res = withContext(Dispatchers.IO) { client.newCall(req).execute() }
-                    val latency = System.currentTimeMillis() - start
-                    cloudflareResult = if (res.isSuccessful || res.code in 200..399) {
-                        ServerHealthResult(
-                            status = ServerHealthStatus.ACTIVE,
-                            latencyMs = latency,
-                            message = "${latency}ms latency"
+                    val cfBaseUrl = BuildConfig.CLOUDFLARE_WORKER_URL.trimEnd('/')
+                    if (cfBaseUrl.isBlank()) {
+                        cloudflareResult = ServerHealthResult(
+                            status = ServerHealthStatus.NOT_ACTIVE,
+                            message = "Worker URL not configured"
                         )
                     } else {
-                        ServerHealthResult(
-                            status = ServerHealthStatus.NOT_ACTIVE,
-                            message = "HTTP ${res.code}"
-                        )
+                        val req = Request.Builder()
+                            .url("$cfBaseUrl/")
+                            .get()
+                            .build()
+                        val res = withContext(Dispatchers.IO) { client.newCall(req).execute() }
+                        val latency = System.currentTimeMillis() - start
+                        cloudflareResult = if (res.isSuccessful || res.code in 200..399) {
+                            ServerHealthResult(
+                                status = ServerHealthStatus.ACTIVE,
+                                latencyMs = latency,
+                                message = "${latency}ms latency"
+                            )
+                        } else {
+                            ServerHealthResult(
+                                status = ServerHealthStatus.NOT_ACTIVE,
+                                message = "HTTP ${res.code}"
+                            )
+                        }
                     }
                 } catch (e: Exception) {
                     cloudflareResult = ServerHealthResult(
@@ -114,7 +123,7 @@ fun ServerCheckScreen(
                         .readTimeout(15, TimeUnit.SECONDS)
                         .build()
                     val req = Request.Builder()
-                        .url("https://g-drive-vault-api.onrender.com/")
+                        .url("${BuildConfig.API_BASE_URL.trimEnd('/')}/")
                         .get()
                         .build()
                     val res = withContext(Dispatchers.IO) { client.newCall(req).execute() }
@@ -197,7 +206,7 @@ fun ServerCheckScreen(
             // ── Cloudflare Edge Worker Card ──
             ServerStatusCard(
                 title = "Cloudflare Edge Streamer",
-                subtitle = "drivevault-edge-streamer.rupambairagya07.workers.dev",
+                subtitle = BuildConfig.CLOUDFLARE_WORKER_URL.removePrefix("https://").ifBlank { "Not configured" },
                 description = "Zero-RAM streaming proxy & Edge bandwidth accelerator",
                 icon = Icons.Rounded.Bolt,
                 iconTint = Color(0xFFF59E0B),
@@ -207,7 +216,7 @@ fun ServerCheckScreen(
             // ── Render Backend Server Card ──
             ServerStatusCard(
                 title = "Render Cloud Backend",
-                subtitle = "g-drive-vault-api.onrender.com",
+                subtitle = BuildConfig.API_BASE_URL.removePrefix("https://").trimEnd('/'),
                 description = "OAuth token exchange, database & Google Drive API engine",
                 icon = Icons.Rounded.CloudSync,
                 iconTint = BluePrimary,

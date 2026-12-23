@@ -2,6 +2,15 @@ apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.android'
 apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 
+def localProps = new Properties()
+def localPropsFile = rootProject.file('local.properties')
+if (localPropsFile.exists()) {
+    localPropsFile.withInputStream { localProps.load(it) }
+}
+def getConfigProp = { String key, String fallback = '' ->
+    return System.getenv(key) ?: localProps.getProperty(key, fallback)
+}
+
 android {
     namespace = "com.rupam.drivevault"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -13,6 +22,12 @@ android {
         versionCode 41
         versionName "1.0.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField "String", "API_BASE_URL", "\"${getConfigProp('DRIVEVAULT_API_BASE_URL', 'https://your-backend.onrender.com/')}\""
+        buildConfigField "String", "CLOUDFLARE_WORKER_URL", "\"${getConfigProp('DRIVEVAULT_CLOUDFLARE_WORKER_URL', '')}\""
+        buildConfigField "String", "APP_UPDATE_PRIMARY_URL", "\"${getConfigProp('DRIVEVAULT_APP_UPDATE_PRIMARY_URL', '')}\""
+        buildConfigField "String", "GOOGLE_WEB_CLIENT_ID", "\"${getConfigProp('DRIVEVAULT_GOOGLE_WEB_CLIENT_ID', '')}\""
+        resValue "string", "server_client_id", getConfigProp('DRIVEVAULT_GOOGLE_WEB_CLIENT_ID', '')
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
@@ -28,6 +43,7 @@ android {
     }
     buildFeatures {
         compose true
+        buildConfig true
     }
     splits {
         abi {
@@ -39,15 +55,20 @@ android {
     }
     signingConfigs {
         release {
-            storeFile file('drive-vault.jks')
-            storePassword 'vault123'
-            keyAlias 'drivevault'
-            keyPassword 'vault123'
+            def storePath = getConfigProp('DRIVEVAULT_STORE_FILE', '')
+            if (storePath) {
+                storeFile file(storePath)
+                storePassword getConfigProp('DRIVEVAULT_STORE_PASSWORD', '')
+                keyAlias getConfigProp('DRIVEVAULT_KEY_ALIAS', '')
+                keyPassword getConfigProp('DRIVEVAULT_KEY_PASSWORD', '')
+            }
         }
     }
     buildTypes {
         release {
-            signingConfig signingConfigs.release
+            if (signingConfigs.release.storeFile != null && signingConfigs.release.storeFile.exists()) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

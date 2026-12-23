@@ -52,7 +52,11 @@ export default {
    * Cron Trigger handler: Keeps Render backend awake every 10 minutes
    */
   async scheduled(event, env, ctx) {
-    const healthUrl = env.RENDER_HEALTH_URL || "https://g-drive-vault-api.onrender.com/api/auth/health";
+    const healthUrl = env.RENDER_HEALTH_URL;
+    if (!healthUrl) {
+      console.warn("[Keep-Awake] RENDER_HEALTH_URL is not configured in worker environment variables.");
+      return;
+    }
     ctx.waitUntil(
       (async () => {
         try {

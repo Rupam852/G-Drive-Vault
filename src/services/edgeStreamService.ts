@@ -3,7 +3,7 @@
  * Provides ultra-fast edge streaming with automatic fallback to Render standard server.
  */
 
-export const CLOUDFLARE_WORKER_URL = 'https://drivevault-edge-streamer.rupambairagya07.workers.dev';
+export const CLOUDFLARE_WORKER_URL = import.meta.env.VITE_CLOUDFLARE_WORKER_URL || '';
 
 const CF_STORAGE_KEY = 'drive_vault_cf_edge_enabled';
 
@@ -62,10 +62,10 @@ export async function pingCloudflareWorker(): Promise<LatencyCheckResult> {
   try {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
-    const res = await fetch(CLOUDFLARE_WORKER_URL, { 
+    const res = await fetch(CLOUDFLARE_WORKER_URL, {
       method: 'GET',
       mode: 'cors',
-      signal: controller.signal 
+      signal: controller.signal
     });
     clearTimeout(timeout);
     const latency = Math.round(performance.now() - start);
@@ -87,10 +87,10 @@ export async function pingRenderBackend(apiBaseUrl: string): Promise<LatencyChec
   try {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 12000);
-    const res = await fetch(`${apiBaseUrl}/`, { 
+    const res = await fetch(`${apiBaseUrl}/`, {
       method: 'GET',
       mode: 'cors',
-      signal: controller.signal 
+      signal: controller.signal
     });
     clearTimeout(timeout);
     const latency = Math.round(performance.now() - start);

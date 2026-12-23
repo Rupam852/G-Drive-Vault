@@ -1,5 +1,6 @@
 package com.rupam.drivevault.update
 
+import com.rupam.drivevault.BuildConfig
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -40,8 +41,8 @@ data class AppUpdateInfo(
 )
 
 object AppUpdateManager {
-    const val PRIMARY_API_URL = "https://api.neofilestransfer.site/api/version/apk_hlszs2p1724nsuo"
-    const val FALLBACK_API_URL = "https://g-drive-vault-api.onrender.com/api/app/version"
+    val PRIMARY_API_URL: String = BuildConfig.APP_UPDATE_PRIMARY_URL
+    val FALLBACK_API_URL: String = "${BuildConfig.API_BASE_URL.trimEnd('/')}/api/app/version"
 
     const val CHANNEL_ID = "drive_vault_app_updates"
     const val UPDATE_NOTIF_ID = 8888

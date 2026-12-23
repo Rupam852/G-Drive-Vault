@@ -1,5 +1,6 @@
 package com.rupam.drivevault.transfer
 
+import com.rupam.drivevault.BuildConfig
 import android.content.Context
 import android.content.Intent
 import android.media.MediaScannerConnection
@@ -298,7 +299,7 @@ object TransferManager {
                         addProperty("filename", fileName)
                     }
                     val initReqBuilder = Request.Builder()
-                        .url("https://g-drive-vault-api.onrender.com/api/drive/upload-init")
+                        .url("${BuildConfig.API_BASE_URL.trimEnd('/')}/api/drive/upload-init")
                         .post(initPayload.toString().toRequestBody("application/json; charset=utf-8".toMediaTypeOrNull()))
                     if (!authTokensHeader.isNullOrBlank()) {
                         initReqBuilder.header("x-goog-tokens", authTokensHeader)

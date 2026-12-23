@@ -1,11 +1,11 @@
 import { GoogleSignIn } from '@capawesome/capacitor-google-sign-in';
 import { Capacitor } from '@capacitor/core';
-import { 
-  Shield, Lock, Cloud, FolderOpen, Eye, CheckSquare, Sparkles, 
-  Download, Menu, X, ChevronDown, ArrowRight, ShieldCheck, Key, 
-  Database, Laptop, Sun, Moon, Zap, Terminal, Activity, HardDrive, 
-  Cpu, FileText, Music, Film, Image as ImageIcon, Box, Check, ExternalLink, 
-  Layers, Radio, Fingerprint, Server, Wifi, ArrowUpRight, Sliders, 
+import {
+  Shield, Lock, Cloud, FolderOpen, Eye, CheckSquare, Sparkles,
+  Download, Menu, X, ChevronDown, ArrowRight, ShieldCheck, Key,
+  Database, Laptop, Sun, Moon, Zap, Terminal, Activity, HardDrive,
+  Cpu, FileText, Music, Film, Image as ImageIcon, Box, Check, ExternalLink,
+  Layers, Radio, Fingerprint, Server, Wifi, ArrowUpRight, Sliders,
   ChevronRight, Play, Gauge, ShieldAlert, RefreshCw, FileCode, Smartphone,
   CheckCircle2, XCircle
 } from 'lucide-react';
@@ -14,9 +14,9 @@ import { motion, AnimatePresence } from 'motion/react';
 import { toast } from 'sonner';
 import { useState, useEffect, useMemo } from 'react';
 
-const WEB_CLIENT_ID = '443871816940-j8ifmrgsd4f0s1to4bttjm3uh93ujl2l.apps.googleusercontent.com';
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://g-drive-vault-api.onrender.com';
-const APK_DOWNLOAD_URL = 'https://neo-files-transfer.pages.dev/download/654f8c0f9c19';
+const WEB_CLIENT_ID = import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID || '';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
+const APK_DOWNLOAD_URL = import.meta.env.VITE_APK_DOWNLOAD_URL || '';
 
 interface LoginProps {
   onLoginSuccess: (tokens?: any) => void;
@@ -276,25 +276,24 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
   // ── WEB DESKTOP / MOBILE BROWSER LAYOUT ─────────────────────────────────────
   return (
     <div className={`min-h-screen ${isDarkMode ? 'bg-[#090D16] text-[#F8FAFC]' : 'bg-[#F8FAFC] text-[#0F172A]'} font-sans overflow-x-hidden selection:bg-blue-600/30 relative transition-colors duration-300`}>
-      
+
       {/* ── SUBTLE RADIAL-MASKED BLUEPRINT GRID ── */}
-      <div 
-        className={`fixed inset-0 pointer-events-none z-0 ${isDarkMode ? 'blueprint-grid-dark' : 'blueprint-grid-light'}`} 
+      <div
+        className={`fixed inset-0 pointer-events-none z-0 ${isDarkMode ? 'blueprint-grid-dark' : 'blueprint-grid-light'}`}
       />
 
       {/* Atmospheric Ambient Glow */}
-      <div 
-        className={`fixed inset-0 pointer-events-none z-0 ${
-          isDarkMode 
-            ? 'bg-radial-[ellipse_80%_50%_at_50%_-5%] from-blue-600/15 via-indigo-600/5 to-transparent' 
-            : 'bg-radial-[ellipse_80%_50%_at_50%_-5%] from-blue-500/10 via-slate-200/25 to-transparent'
-        }`}
+      <div
+        className={`fixed inset-0 pointer-events-none z-0 ${isDarkMode
+          ? 'bg-radial-[ellipse_80%_50%_at_50%_-5%] from-blue-600/15 via-indigo-600/5 to-transparent'
+          : 'bg-radial-[ellipse_80%_50%_at_50%_-5%] from-blue-500/10 via-slate-200/25 to-transparent'
+          }`}
       />
 
       {/* Interactive Cursor Spotlight */}
       {!Capacitor.isNativePlatform() && isHovering && (
-        <div 
-          className="pointer-events-none fixed inset-0 z-10 transition-opacity duration-300 opacity-25" 
+        <div
+          className="pointer-events-none fixed inset-0 z-10 transition-opacity duration-300 opacity-25"
           style={{
             background: `radial-gradient(600px circle at ${mousePos.x}px ${mousePos.y}px, ${isDarkMode ? 'rgba(59, 130, 246, 0.12)' : 'rgba(37, 99, 235, 0.08)'}, transparent 80%)`
           }}
@@ -304,7 +303,7 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
       {/* ── TOPBAR: CLEAN, POLISHED SAAS HEADER ── */}
       <header className={`fixed top-0 left-0 right-0 z-50 h-16 border-b ${isDarkMode ? 'bg-[#090D16]/90 border-[#1E293B]' : 'bg-[#F8FAFC]/90 border-slate-200/80'} backdrop-blur-xl transition-colors`}>
         <div className="max-w-7xl mx-auto px-6 h-full flex items-center justify-between">
-          
+
           {/* Brand */}
           <div className="flex items-center gap-3 shrink-0">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/25">
@@ -346,11 +345,10 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
               <button
                 onClick={onToggleTheme}
                 aria-label="Toggle Dark / Light Theme"
-                className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-all ${
-                  isDarkMode 
-                    ? 'bg-[#101726] border-[#1E293B] text-amber-400 hover:border-slate-600' 
-                    : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400 shadow-sm'
-                }`}
+                className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-all ${isDarkMode
+                  ? 'bg-[#101726] border-[#1E293B] text-amber-400 hover:border-slate-600'
+                  : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400 shadow-sm'
+                  }`}
               >
                 {isDarkMode ? <Sun size={16} /> : <Moon size={16} />}
               </button>
@@ -361,11 +359,10 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
               href={APK_DOWNLOAD_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className={`hidden sm:flex items-center gap-1.5 h-9 px-3.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition-all ${
-                isDarkMode 
-                  ? 'bg-[#101726] border-[#1E293B] text-slate-300 hover:text-white hover:border-slate-600' 
-                  : 'bg-white border-slate-200 text-slate-700 hover:text-slate-900 shadow-sm'
-              }`}
+              className={`hidden sm:flex items-center gap-1.5 h-9 px-3.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition-all ${isDarkMode
+                ? 'bg-[#101726] border-[#1E293B] text-slate-300 hover:text-white hover:border-slate-600'
+                : 'bg-white border-slate-200 text-slate-700 hover:text-slate-900 shadow-sm'
+                }`}
             >
               <Smartphone size={14} className="text-teal-500" />
               <span>Android APK</span>
@@ -415,11 +412,10 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
           className="space-y-5 max-w-4xl mx-auto"
         >
           {/* Subtle Glowing Pill Badge */}
-          <div className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-medium tracking-wide mx-auto ${
-            isDarkMode 
-              ? 'bg-[#101726] border-blue-500/30 text-blue-400 shadow-sm' 
-              : 'bg-white border-blue-200 text-blue-600 shadow-sm'
-          }`}>
+          <div className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-medium tracking-wide mx-auto ${isDarkMode
+            ? 'bg-[#101726] border-blue-500/30 text-blue-400 shadow-sm'
+            : 'bg-white border-blue-200 text-blue-600 shadow-sm'
+            }`}>
             <Sparkles size={13} className="text-blue-500" />
             <span>Direct Google Cloud Client • Zero Intermediate Servers</span>
           </div>
@@ -472,11 +468,10 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
             href={APK_DOWNLOAD_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className={`w-full sm:w-auto h-14 px-8 rounded-2xl border font-bold text-base flex items-center justify-center gap-3 transition-all active:scale-95 whitespace-nowrap shadow-sm ${
-              isDarkMode 
-                ? 'bg-[#101726] hover:bg-[#1A2234] border-[#1E293B] text-slate-200' 
-                : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800'
-            }`}
+            className={`w-full sm:w-auto h-14 px-8 rounded-2xl border font-bold text-base flex items-center justify-center gap-3 transition-all active:scale-95 whitespace-nowrap shadow-sm ${isDarkMode
+              ? 'bg-[#101726] hover:bg-[#1A2234] border-[#1E293B] text-slate-200'
+              : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800'
+              }`}
           >
             <Download size={18} className="text-teal-500 shrink-0" />
             <span>Download Android App</span>
@@ -486,7 +481,7 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
         {/* ── 4-BLOCK TELEMETRY BENCHMARK BAR ── */}
         <div className="pt-8 max-w-5xl mx-auto">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            
+
             <div className={`p-4 rounded-2xl border text-left ${isDarkMode ? 'bg-[#101726]/60 border-[#1E293B]' : 'bg-white border-slate-200 shadow-sm'}`}>
               <div className="font-mono text-[10px] text-blue-500 uppercase tracking-widest font-semibold">// LATENCY</div>
               <div className="text-2xl sm:text-3xl font-black mt-1 tracking-tight">0 ms</div>
@@ -531,7 +526,7 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
 
         {/* The Blueprint Window Frame */}
         <div className={`rounded-3xl border shadow-2xl overflow-hidden relative ${isDarkMode ? 'bg-[#101726] border-[#1E293B]' : 'bg-white border-slate-200 shadow-xl'}`}>
-          
+
           {/* Window Header */}
           <div className={`px-6 py-4 border-b flex flex-wrap items-center justify-between gap-4 ${isDarkMode ? 'bg-[#090D16] border-[#1E293B]' : 'bg-slate-50 border-slate-200'}`}>
             {/* Terminal Window Controls */}
@@ -546,41 +541,37 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
             <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-slate-900/10 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
               <button
                 onClick={() => setActiveDemoTab('explorer')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                  activeDemoTab === 'explorer' 
-                    ? 'bg-blue-600 text-white shadow-sm' 
-                    : isDarkMode ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'
-                }`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${activeDemoTab === 'explorer'
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : isDarkMode ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'
+                  }`}
               >
                 Explorer
               </button>
               <button
                 onClick={() => setActiveDemoTab('stream')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                  activeDemoTab === 'stream' 
-                    ? 'bg-blue-600 text-white shadow-sm' 
-                    : isDarkMode ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'
-                }`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${activeDemoTab === 'stream'
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : isDarkMode ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'
+                  }`}
               >
                 Stream Engine
               </button>
               <button
                 onClick={() => setActiveDemoTab('enclave')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                  activeDemoTab === 'enclave' 
-                    ? 'bg-blue-600 text-white shadow-sm' 
-                    : isDarkMode ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'
-                }`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${activeDemoTab === 'enclave'
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : isDarkMode ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'
+                  }`}
               >
                 Security Enclave
               </button>
               <button
                 onClick={() => setActiveDemoTab('benchmarks')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                  activeDemoTab === 'benchmarks' 
-                    ? 'bg-blue-600 text-white shadow-sm' 
-                    : isDarkMode ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'
-                }`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${activeDemoTab === 'benchmarks'
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : isDarkMode ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'
+                  }`}
               >
                 Benchmarks
               </button>
@@ -589,11 +580,11 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
 
           {/* Window Body */}
           <div className="p-6 md:p-8 min-h-[440px]">
-            
+
             {/* ── TAB 1: VAULT EXPLORER ── */}
             {activeDemoTab === 'explorer' && (
               <div className="space-y-6">
-                
+
                 {/* Storage Breakdown Multi-Bar (Using Android Hex Palette) */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs font-mono">
@@ -626,11 +617,10 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
                       <button
                         key={cat}
                         onClick={() => setExplorerCategory(cat)}
-                        className={`px-3 py-1 rounded-lg text-xs font-mono uppercase tracking-wider transition-all ${
-                          explorerCategory === cat 
-                            ? 'bg-blue-600 text-white font-bold' 
-                            : isDarkMode ? 'bg-[#1A2234] text-slate-400 hover:text-white' : 'bg-slate-100 text-slate-600 hover:text-slate-900'
-                        }`}
+                        className={`px-3 py-1 rounded-lg text-xs font-mono uppercase tracking-wider transition-all ${explorerCategory === cat
+                          ? 'bg-blue-600 text-white font-bold'
+                          : isDarkMode ? 'bg-[#1A2234] text-slate-400 hover:text-white' : 'bg-slate-100 text-slate-600 hover:text-slate-900'
+                          }`}
                       >
                         {cat}
                       </button>
@@ -642,11 +632,10 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
                     placeholder="Search file index..."
                     value={explorerSearch}
                     onChange={(e) => setExplorerSearch(e.target.value)}
-                    className={`h-9 px-3.5 rounded-xl border text-xs outline-none w-full sm:w-60 ${
-                      isDarkMode 
-                        ? 'bg-[#090D16] border-[#1E293B] text-white focus:border-blue-500' 
-                        : 'bg-slate-50 border-slate-200 text-slate-900 focus:border-blue-500'
-                    }`}
+                    className={`h-9 px-3.5 rounded-xl border text-xs outline-none w-full sm:w-60 ${isDarkMode
+                      ? 'bg-[#090D16] border-[#1E293B] text-white focus:border-blue-500'
+                      : 'bg-slate-50 border-slate-200 text-slate-900 focus:border-blue-500'
+                      }`}
                   />
                 </div>
 
@@ -726,12 +715,11 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
                       const heights = [35, 60, 85, 45, 95, 30, 70, 50, 80, 40, 100, 65, 55, 90, 75, 40];
                       const height = heights[i % heights.length];
                       return (
-                        <div 
-                          key={i} 
+                        <div
+                          key={i}
                           style={{ height: `${height}%` }}
-                          className={`flex-1 rounded-t transition-all ${
-                            i < 30 ? 'bg-gradient-to-t from-blue-600 to-indigo-500' : 'bg-slate-300 dark:bg-slate-800'
-                          }`}
+                          className={`flex-1 rounded-t transition-all ${i < 30 ? 'bg-gradient-to-t from-blue-600 to-indigo-500' : 'bg-slate-300 dark:bg-slate-800'
+                            }`}
                         />
                       );
                     })}
@@ -748,7 +736,7 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
             {activeDemoTab === 'enclave' && (
               <div className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  
+
                   <div className={`p-6 rounded-2xl border space-y-3 ${isDarkMode ? 'bg-[#090D16] border-[#1E293B]' : 'bg-white border-slate-200 shadow-sm'}`}>
                     <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center">
                       <Fingerprint size={20} />
@@ -796,7 +784,7 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
             {activeDemoTab === 'benchmarks' && (
               <div className="space-y-6">
                 <div className="space-y-4">
-                  
+
                   {/* Metric 1 */}
                   <div className="space-y-2">
                     <div className="flex justify-between font-mono text-xs">
@@ -857,11 +845,10 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
 
         {/* Bento Grid Layout */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          
+
           {/* Bento Card 1: Wide Direct Pipe (Span 2) */}
-          <div className={`lg:col-span-2 p-8 rounded-3xl border transition-all ${
-            isDarkMode ? 'bg-[#101726] border-[#1E293B] hover:border-blue-500/40' : 'bg-white border-slate-200 hover:border-blue-500/40 shadow-sm'
-          }`}>
+          <div className={`lg:col-span-2 p-8 rounded-3xl border transition-all ${isDarkMode ? 'bg-[#101726] border-[#1E293B] hover:border-blue-500/40' : 'bg-white border-slate-200 hover:border-blue-500/40 shadow-sm'
+            }`}>
             <div className="space-y-4">
               <div className="w-12 h-12 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-blue-500 flex items-center justify-center">
                 <Zap size={24} />
@@ -870,7 +857,7 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
               <p className={`text-sm leading-relaxed max-w-xl ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
                 Unlike standard cloud managers that proxy your data through third-party servers, Drive Vault creates a direct TLS 1.3 socket directly into Google Storage APIs. Transfers max out your physical wire bandwidth.
               </p>
-              
+
               <div className="flex flex-wrap gap-2 pt-2">
                 <span className="px-3 py-1 rounded-lg text-xs font-medium border border-blue-500/20 bg-blue-500/10 text-blue-600 dark:text-blue-400">HTTP/2 Multiplexing</span>
                 <span className="px-3 py-1 rounded-lg text-xs font-medium border border-blue-500/20 bg-blue-500/10 text-blue-600 dark:text-blue-400">Zero Proxy Server Buffer</span>
@@ -880,9 +867,8 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
           </div>
 
           {/* Bento Card 2: Biometric Enclave */}
-          <div className={`p-8 rounded-3xl border transition-all ${
-            isDarkMode ? 'bg-[#101726] border-[#1E293B] hover:border-purple-500/40' : 'bg-white border-slate-200 hover:border-purple-500/40 shadow-sm'
-          }`}>
+          <div className={`p-8 rounded-3xl border transition-all ${isDarkMode ? 'bg-[#101726] border-[#1E293B] hover:border-purple-500/40' : 'bg-white border-slate-200 hover:border-purple-500/40 shadow-sm'
+            }`}>
             <div className="space-y-4">
               <div className="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-500 flex items-center justify-center">
                 <Lock size={24} />
@@ -898,9 +884,8 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
           </div>
 
           {/* Bento Card 3: Universal Media Streamer */}
-          <div className={`p-8 rounded-3xl border transition-all ${
-            isDarkMode ? 'bg-[#101726] border-[#1E293B] hover:border-emerald-500/40' : 'bg-white border-slate-200 hover:border-emerald-500/40 shadow-sm'
-          }`}>
+          <div className={`p-8 rounded-3xl border transition-all ${isDarkMode ? 'bg-[#101726] border-[#1E293B] hover:border-emerald-500/40' : 'bg-white border-slate-200 hover:border-emerald-500/40 shadow-sm'
+            }`}>
             <div className="space-y-4">
               <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 flex items-center justify-center">
                 <Film size={24} />
@@ -916,9 +901,8 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
           </div>
 
           {/* Bento Card 4: Offline Index */}
-          <div className={`p-8 rounded-3xl border transition-all ${
-            isDarkMode ? 'bg-[#101726] border-[#1E293B] hover:border-amber-500/40' : 'bg-white border-slate-200 hover:border-amber-500/40 shadow-sm'
-          }`}>
+          <div className={`p-8 rounded-3xl border transition-all ${isDarkMode ? 'bg-[#101726] border-[#1E293B] hover:border-amber-500/40' : 'bg-white border-slate-200 hover:border-amber-500/40 shadow-sm'
+            }`}>
             <div className="space-y-4">
               <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-500 flex items-center justify-center">
                 <HardDrive size={24} />
@@ -934,9 +918,8 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
           </div>
 
           {/* Bento Card 5: Unified Web + Android Native (Span 2) */}
-          <div className={`lg:col-span-2 p-8 rounded-3xl border transition-all ${
-            isDarkMode ? 'bg-[#101726] border-[#1E293B] hover:border-teal-500/40' : 'bg-white border-slate-200 hover:border-teal-500/40 shadow-sm'
-          }`}>
+          <div className={`lg:col-span-2 p-8 rounded-3xl border transition-all ${isDarkMode ? 'bg-[#101726] border-[#1E293B] hover:border-teal-500/40' : 'bg-white border-slate-200 hover:border-teal-500/40 shadow-sm'
+            }`}>
             <div className="space-y-4">
               <div className="w-12 h-12 rounded-2xl bg-teal-500/10 border border-teal-500/20 text-teal-500 flex items-center justify-center">
                 <Smartphone size={24} />
@@ -978,11 +961,10 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
               <div
                 key={node.id}
                 onClick={() => setActiveArchNode(node.id)}
-                className={`p-8 rounded-3xl border cursor-pointer transition-all ${
-                  isSelected 
-                    ? 'border-blue-500 shadow-xl shadow-blue-500/10' 
-                    : isDarkMode ? 'bg-[#101726] border-[#1E293B] hover:border-slate-700' : 'bg-white border-slate-200 hover:border-slate-300 shadow-sm'
-                }`}
+                className={`p-8 rounded-3xl border cursor-pointer transition-all ${isSelected
+                  ? 'border-blue-500 shadow-xl shadow-blue-500/10'
+                  : isDarkMode ? 'bg-[#101726] border-[#1E293B] hover:border-slate-700' : 'bg-white border-slate-200 hover:border-slate-300 shadow-sm'
+                  }`}
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
@@ -994,7 +976,7 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
                   <p className={`text-xs leading-relaxed ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
                     {node.desc}
                   </p>
-                  
+
                   <div className="space-y-1.5 pt-2 border-t border-slate-200 dark:border-slate-800/60">
                     {node.specs.map((spec, i) => (
                       <div key={i} className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
@@ -1010,9 +992,8 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
         </div>
 
         {/* Banner: Structural Transparency */}
-        <div className={`mt-8 p-6 md:p-8 rounded-3xl border flex flex-col md:flex-row items-center justify-between gap-6 ${
-          isDarkMode ? 'bg-[#101726]/80 border-emerald-900/40' : 'bg-emerald-50/60 border-emerald-200'
-        }`}>
+        <div className={`mt-8 p-6 md:p-8 rounded-3xl border flex flex-col md:flex-row items-center justify-between gap-6 ${isDarkMode ? 'bg-[#101726]/80 border-emerald-900/40' : 'bg-emerald-50/60 border-emerald-200'
+          }`}>
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 flex items-center justify-center shrink-0">
               <ShieldCheck size={26} />
@@ -1117,23 +1098,22 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
           {faqs.map((faq, index) => {
             const isOpen = activeFaq === index;
             return (
-              <div 
+              <div
                 key={index}
-                className={`rounded-2xl border transition-colors ${
-                  isDarkMode ? 'bg-[#101726] border-[#1E293B]' : 'bg-white border-slate-200 shadow-sm'
-                }`}
+                className={`rounded-2xl border transition-colors ${isDarkMode ? 'bg-[#101726] border-[#1E293B]' : 'bg-white border-slate-200 shadow-sm'
+                  }`}
               >
                 <button
                   onClick={() => setActiveFaq(isOpen ? null : index)}
                   className="w-full p-6 text-left flex justify-between items-center gap-4 transition-all"
                 >
                   <span className="font-bold text-sm sm:text-base">{faq.q}</span>
-                  <ChevronDown 
-                    size={18} 
-                    className={`text-slate-500 shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180 text-blue-500' : ''}`} 
+                  <ChevronDown
+                    size={18}
+                    className={`text-slate-500 shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180 text-blue-500' : ''}`}
                   />
                 </button>
-                
+
                 <AnimatePresence initial={false}>
                   {isOpen && (
                     <motion.div
@@ -1142,9 +1122,8 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
                       exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: 0.25, ease: 'easeInOut' }}
                     >
-                      <div className={`p-6 pt-0 border-t text-xs sm:text-sm leading-relaxed ${
-                        isDarkMode ? 'border-[#1E293B] text-slate-400' : 'border-slate-100 text-slate-600'
-                      }`}>
+                      <div className={`p-6 pt-0 border-t text-xs sm:text-sm leading-relaxed ${isDarkMode ? 'border-[#1E293B] text-slate-400' : 'border-slate-100 text-slate-600'
+                        }`}>
                         {faq.a}
                       </div>
                     </motion.div>
@@ -1157,11 +1136,10 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
       </section>
 
       {/* ── FOOTER ── */}
-      <footer className={`border-t py-14 px-6 relative z-10 transition-colors ${
-        isDarkMode ? 'bg-[#090D16] border-[#1E293B]' : 'bg-white border-slate-200'
-      }`}>
+      <footer className={`border-t py-14 px-6 relative z-10 transition-colors ${isDarkMode ? 'bg-[#090D16] border-[#1E293B]' : 'bg-white border-slate-200'
+        }`}>
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
-          
+
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg">
               <svg viewBox="0 0 108 108" className="w-5 h-5 text-white" fill="none" xmlns="http://www.w3.org/2000/svg">
