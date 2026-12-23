@@ -196,6 +196,15 @@ fun MediaPreviewScreen(
     var exoPlayer by remember { mutableStateOf<ExoPlayer?>(null) }
     var playerError by remember { mutableStateOf<String?>(null) }
 
+    // Sync activeUrl when a newly fetched ticket/streamUrl arrives after initial render
+    LaunchedEffect(streamUrl) {
+        if (!streamUrl.isNullOrBlank() && streamUrl != activeUrl) {
+            activeUrl = streamUrl
+            triedFallback = false
+            playerError = null
+        }
+    }
+
     var isBuffering by remember { mutableStateOf(true) }
     var isPlaying by remember { mutableStateOf(false) }
     var currentPositionMs by remember { mutableLongStateOf(0L) }

@@ -355,18 +355,20 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
             )}
 
             {/* Android APK Direct Link */}
-            <a
-              href={APK_DOWNLOAD_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`hidden sm:flex items-center gap-1.5 h-9 px-3.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition-all ${isDarkMode
-                ? 'bg-[#101726] border-[#1E293B] text-slate-300 hover:text-white hover:border-slate-600'
-                : 'bg-white border-slate-200 text-slate-700 hover:text-slate-900 shadow-sm'
-                }`}
-            >
-              <Smartphone size={14} className="text-teal-500" />
-              <span>Android APK</span>
-            </a>
+            {APK_DOWNLOAD_URL && (
+              <a
+                href={APK_DOWNLOAD_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`hidden sm:flex items-center gap-1.5 h-9 px-3.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition-all ${isDarkMode
+                  ? 'bg-[#101726] border-[#1E293B] text-slate-300 hover:text-white hover:border-slate-600'
+                  : 'bg-white border-slate-200 text-slate-700 hover:text-slate-900 shadow-sm'
+                  }`}
+              >
+                <Smartphone size={14} className="text-teal-500" />
+                <span>Android APK</span>
+              </a>
+            )}
 
             {/* Connect Google Drive CTA */}
             <Button
@@ -396,9 +398,11 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
             <button onClick={() => { scrollToSection('architecture'); setMobileMenuOpen(false); }} className="text-left py-1 text-slate-400 hover:text-blue-500">Architecture</button>
             <button onClick={() => { scrollToSection('benchmarks'); setMobileMenuOpen(false); }} className="text-left py-1 text-slate-400 hover:text-blue-500">Benchmarks</button>
             <button onClick={() => { scrollToSection('faq'); setMobileMenuOpen(false); }} className="text-left py-1 text-slate-400 hover:text-blue-500">FAQ</button>
-            <a href={APK_DOWNLOAD_URL} target="_blank" rel="noopener noreferrer" className="pt-2 text-teal-500 font-semibold flex items-center gap-1.5">
-              <Download size={15} /> Download Android App
-            </a>
+            {APK_DOWNLOAD_URL && (
+              <a href={APK_DOWNLOAD_URL} target="_blank" rel="noopener noreferrer" className="pt-2 text-teal-500 font-semibold flex items-center gap-1.5">
+                <Download size={15} /> Download Android App
+              </a>
+            )}
           </div>
         )}
       </header>
@@ -464,18 +468,20 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
           </Button>
 
           {/* Secondary CTA: APK Download */}
-          <a
-            href={APK_DOWNLOAD_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`w-full sm:w-auto h-14 px-8 rounded-2xl border font-bold text-base flex items-center justify-center gap-3 transition-all active:scale-95 whitespace-nowrap shadow-sm ${isDarkMode
-              ? 'bg-[#101726] hover:bg-[#1A2234] border-[#1E293B] text-slate-200'
-              : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800'
-              }`}
-          >
-            <Download size={18} className="text-teal-500 shrink-0" />
-            <span>Download Android App</span>
-          </a>
+          {APK_DOWNLOAD_URL && (
+            <a
+              href={APK_DOWNLOAD_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`w-full sm:w-auto h-14 px-8 rounded-2xl border font-bold text-base flex items-center justify-center gap-3 transition-all active:scale-95 whitespace-nowrap shadow-sm ${isDarkMode
+                ? 'bg-[#101726] hover:bg-[#1A2234] border-[#1E293B] text-slate-200'
+                : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800'
+                }`}
+            >
+              <Download size={18} className="text-teal-500 shrink-0" />
+              <span>Download Android App</span>
+            </a>
+          )}
         </motion.div>
 
         {/* ── 4-BLOCK TELEMETRY BENCHMARK BAR ── */}
@@ -1159,8 +1165,12 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
             <span>•</span>
             <a href="/terms-of-service" target="_blank" className="hover:text-blue-500 transition-colors">Terms of Service</a>
             <span>•</span>
-            <a href={APK_DOWNLOAD_URL} target="_blank" rel="noopener noreferrer" className="hover:text-teal-500 transition-colors">Android APK</a>
-            <span>•</span>
+            {APK_DOWNLOAD_URL && (
+              <>
+                <a href={APK_DOWNLOAD_URL} target="_blank" rel="noopener noreferrer" className="hover:text-teal-500 transition-colors">Android APK</a>
+                <span>•</span>
+              </>
+            )}
             <span className="text-slate-400">Author: Rupam Bairagya</span>
           </div>
 

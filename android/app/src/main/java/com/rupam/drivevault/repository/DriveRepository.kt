@@ -29,7 +29,7 @@ class DriveRepository(private val authManager: AuthManager) {
 
     companion object {
         // Deployed Cloudflare Worker URL for edge acceleration & zero Render RAM consumption
-        var cloudflareWorkerUrl: String? = BuildConfig.CLOUDFLARE_WORKER_URL.takeIf { it.isNotBlank() }
+        var cloudflareWorkerUrl: String? = BuildConfig.CLOUDFLARE_WORKER_URL.trim().trimEnd('/').takeIf { it.isNotBlank() }
     }
 
     fun getStreamUrl(fileId: String, ticket: String): String {

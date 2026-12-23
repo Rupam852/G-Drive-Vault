@@ -3,7 +3,7 @@
  * Provides ultra-fast edge streaming with automatic fallback to Render standard server.
  */
 
-export const CLOUDFLARE_WORKER_URL = import.meta.env.VITE_CLOUDFLARE_WORKER_URL || '';
+export const CLOUDFLARE_WORKER_URL = (import.meta.env.VITE_CLOUDFLARE_WORKER_URL || '').trim().replace(/\/+$/, '');
 
 const CF_STORAGE_KEY = 'drive_vault_cf_edge_enabled';
 
@@ -29,7 +29,7 @@ export function setCloudflareEdgeEnabled(enabled: boolean): void {
  * Returns null if Cloudflare is disabled or tokens are absent.
  */
 export function getCloudflareStreamUrl(fileId: string, tokens: any, filename?: string): string | null {
-  if (!isCloudflareEdgeEnabled()) return null;
+  if (!CLOUDFLARE_WORKER_URL || !isCloudflareEdgeEnabled()) return null;
   const token = tokens?.access_token;
   if (!token) return null;
 
@@ -58,6 +58,9 @@ export interface LatencyCheckResult {
  * Ping Cloudflare Edge Worker and measure real-time network latency
  */
 export async function pingCloudflareWorker(): Promise<LatencyCheckResult> {
+  if (!CLOUDFLARE_WORKER_URL) {
+    return { status: 'not_active', message: 'Worker URL not configured' };
+  }
   const start = performance.now();
   try {
     const controller = new AbortController();

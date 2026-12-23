@@ -55,9 +55,13 @@ android {
     }
     signingConfigs {
         release {
-            def storePath = getConfigProp('DRIVEVAULT_STORE_FILE', '')
+            def storePath = getConfigProp('DRIVEVAULT_STORE_FILE', '').trim()
             if (storePath) {
-                storeFile file(storePath)
+                def resolvedStoreFile = file(storePath)
+                if (!resolvedStoreFile.exists()) {
+                    throw new GradleException("Configured DRIVEVAULT_STORE_FILE not found: ${resolvedStoreFile.absolutePath}")
+                }
+                storeFile resolvedStoreFile
                 storePassword getConfigProp('DRIVEVAULT_STORE_PASSWORD', '')
                 keyAlias getConfigProp('DRIVEVAULT_KEY_ALIAS', '')
                 keyPassword getConfigProp('DRIVEVAULT_KEY_PASSWORD', '')
@@ -66,11 +70,27 @@ android {
     }
     buildTypes {
         release {
-            if (signingConfigs.release.storeFile != null && signingConfigs.release.storeFile.exists()) {
+            if (signingConfigs.release.storeFile != null) {
                 signingConfig signingConfigs.release
             }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+gradle.taskGraph.whenReady { graph ->
+    def isReleaseBuild = graph.allTasks.any { task ->
+        task.name.contains('Release') && (task.name.startsWith('assemble') || task.name.startsWith('bundle') || task.name.startsWith('package'))
+    }
+    if (isReleaseBuild) {
+        def apiUrl = getConfigProp('DRIVEVAULT_API_BASE_URL', '').trim()
+        def clientId = getConfigProp('DRIVEVAULT_GOOGLE_WEB_CLIENT_ID', '').trim()
+        if (!apiUrl || apiUrl == 'https://your-backend.onrender.com/') {
+            throw new GradleException("Release build requires DRIVEVAULT_API_BASE_URL to be set in android/local.properties or environment variables.")
+        }
+        if (!clientId) {
+            throw new GradleException("Release build requires DRIVEVAULT_GOOGLE_WEB_CLIENT_ID to be set in android/local.properties or environment variables.")
         }
     }
 }

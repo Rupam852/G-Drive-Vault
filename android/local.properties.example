@@ -5,7 +5,8 @@ sdk.dir=C\:\\Users\\YOUR_USER\\AppData\\Local\\Android\\Sdk
 
 # Backend & Edge Worker URLs
 DRIVEVAULT_API_BASE_URL=https://your-backend.onrender.com/
-DRIVEVAULT_CLOUDFLARE_WORKER_URL=https://your-worker.workers.dev
+# Optional: leave blank to stream/download through the backend directly
+DRIVEVAULT_CLOUDFLARE_WORKER_URL=
 DRIVEVAULT_APP_UPDATE_PRIMARY_URL=
 DRIVEVAULT_GOOGLE_WEB_CLIENT_ID=your_google_web_client_id.apps.googleusercontent.com
 
