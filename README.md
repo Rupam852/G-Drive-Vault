@@ -110,26 +110,26 @@ flowchart TD
 
 ---
 
-## ⚙️ Environment Variables
+## ⚙️ Environment Configuration
 
-Create a `.env` file in the project root:
+All secrets, API endpoints, OAuth Client IDs, and Android signing keys are configured externally so the repository stays clean and ready for any developer to fork or rebuild.
 
-```env
-# Server Configuration
-PORT=3000
-NODE_ENV=production
-APP_URL=https://your-drivevault-app.onrender.com
-
-# PostgreSQL Database (Neon.tech)
-DATABASE_URL=postgresql://user:password@ep-sample-pooler.aws.neon.tech/neondb?sslmode=require
-
-# Google Cloud OAuth 2.0 Credentials
-GOOGLE_CLIENT_ID=your-google-oauth-client-id.apps.googleusercontent.com
-GOOGLE_CLIENT_SECRET=GOCSPX-your-google-client-secret
-
-# Session & Encryption Keys
-SESSION_SECRET=your-super-strong-random-session-secret-key
+### 1. Root `.env` (Backend, Web Frontend & Capacitor)
+Copy the template and fill in your credentials:
+```bash
+cp .env.example .env
 ```
+Key variables in `.env.example`:
+- **Backend:** `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET`, `APP_URL`, `DATABASE_URL`
+- **Frontend (`VITE_*`):** `VITE_API_BASE_URL`, `VITE_GOOGLE_WEB_CLIENT_ID`, `VITE_CLOUDFLARE_WORKER_URL`, `VITE_APK_DOWNLOAD_URL`
+- **Capacitor:** `CAPACITOR_ANDROID_CLIENT_ID`
+
+### 2. Android `android/local.properties` (Native Build & Signing)
+Copy the Android config template and fill in your SDK path, endpoints, and keystore (optional for debug builds):
+```bash
+cp android/local.properties.example android/local.properties
+```
+*(Both `.env` and `android/local.properties` are gitignored and never committed.)*
 
 ---
 
@@ -140,6 +140,7 @@ SESSION_SECRET=your-super-strong-random-session-secret-key
 git clone https://github.com/Rupam852/G-Drive-Vault.git
 cd G-Drive-Vault
 npm install
+cp .env.example .env
 ```
 
 ### 2️⃣ Run Development Server
@@ -155,20 +156,23 @@ npm run build    # Vite production bundle build
 ```
 
 ### 4️⃣ Android Native Development
-Ensure Android Studio is installed with Android SDK 34+:
+Ensure Android Studio is installed with Android SDK 34+ and `android/local.properties` configured:
 ```bash
-# Sync web assets to Capacitor Android project
+# Sync web assets & Capacitor config to Android
 npx cap sync android
 
-# Open Android Studio
+# Open in Android Studio
 npx cap open android
 ```
-Alternatively, build the release APK directly via Gradle:
+Or build directly via Gradle:
 ```bash
 cd android
-./gradlew assembleRelease
+./gradlew assembleDebug    # Debug APK (no release keystore required)
+./gradlew assembleRelease  # Signed Release APK (uses keystore from android/local.properties)
 ```
-The signed APK will be generated at `android/app/build/outputs/apk/release/app-release.apk`.
+
+### 5️⃣ Cloudflare Worker (Edge Streaming + Keep-Awake Cron, Optional)
+See [`cloudflare-worker/README.md`](./cloudflare-worker/README.md) to deploy the edge streamer & 10-minute keep-awake cron trigger. Set `RENDER_HEALTH_URL` in your Cloudflare Worker environment variables (e.g. `https://your-backend.onrender.com/api/auth/health`).
 
 ---
 
