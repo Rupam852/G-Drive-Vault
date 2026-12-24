@@ -114,7 +114,7 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [selectedHiddenIds, setSelectedHiddenIds] = useState<string[]>([]);
-  
+
   // Profile state
   const [displayName, setDisplayName] = useState(user?.name || '');
   const [uploadHistory, setUploadHistory] = useState<any[]>([]);
@@ -126,7 +126,7 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
     try {
       const hist = JSON.parse(localStorage.getItem('drive_vault_upload_history') || '[]');
       setUploadHistory(hist);
-    } catch {}
+    } catch { }
   }, [transfers]);
 
   // Load download history from localStorage
@@ -134,7 +134,7 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
     try {
       const hist = JSON.parse(localStorage.getItem('drive_vault_download_history') || '[]');
       setDownloadHistory(hist);
-    } catch {}
+    } catch { }
   }, [activeDownloads]);
 
   // Sync completion event listener
@@ -143,7 +143,7 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
       try {
         setUploadHistory(JSON.parse(localStorage.getItem('drive_vault_upload_history') || '[]'));
         setDownloadHistory(JSON.parse(localStorage.getItem('drive_vault_download_history') || '[]'));
-      } catch {}
+      } catch { }
     };
     window.addEventListener('vault-transfers-synced', handleSync);
     return () => window.removeEventListener('vault-transfers-synced', handleSync);
@@ -160,7 +160,7 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
     setDownloadHistory(updated);
     try {
       localStorage.setItem('drive_vault_download_history', JSON.stringify(updated));
-    } catch {}
+    } catch { }
   };
 
   // Sync isTransfersOpen from external props
@@ -183,7 +183,7 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
     setUploadHistory(updated);
     try {
       localStorage.setItem('drive_vault_upload_history', JSON.stringify(updated));
-    } catch {}
+    } catch { }
   };
 
   // Notifications state
@@ -199,13 +199,13 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
   });
 
   const toggleSelect = (id: string) => {
-    setSelectedIds(prev => 
+    setSelectedIds(prev =>
       prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]
     );
   };
 
   const toggleHiddenSelect = (id: string) => {
-    setSelectedHiddenIds(prev => 
+    setSelectedHiddenIds(prev =>
       prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]
     );
   };
@@ -215,7 +215,7 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
       if (!trashedFiles) return;
       const idsToRestore = selectedIds.length > 0 ? selectedIds : (trashedFiles || []).map(f => f.id);
       if (idsToRestore.length === 0) return;
-      
+
       await Promise.all(idsToRestore.map(id => onRestore?.(id)));
       setSelectedIds([]);
       toast.success(`Restored ${idsToRestore.length} items`);
@@ -243,7 +243,7 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
       if (!hiddenFiles) return;
       const idsToUnhide = selectedHiddenIds.length > 0 ? selectedHiddenIds : (hiddenFiles || []).map(f => f.id);
       if (idsToUnhide.length === 0) return;
-      
+
       await onUnhide?.(idsToUnhide);
       setSelectedHiddenIds([]);
     } catch (err) {
@@ -367,10 +367,10 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
   }, [isTrashOpen, isHiddenOpen, isTransfersOpen, isProfileOpen, isNotificationsOpen, isSecurityOpen, isSupportOpen, isDiagnosticsOpen]);
 
   return (
-    <div className="p-4 md:p-10 pb-6 md:pb-8 space-y-6 md:space-y-8 max-w-4xl mx-auto w-full transition-colors">
+    <div className="p-3.5 sm:p-5 md:p-8 lg:p-10 pb-6 md:pb-8 space-y-6 md:space-y-8 max-w-4xl mx-auto w-full transition-colors">
       <header className="space-y-4">
         <h1 className="text-2xl md:text-3xl font-black text-foreground tracking-tight">Settings</h1>
-        
+
         <Card className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600/10 via-indigo-600/5 to-transparent border-blue-500/20 shadow-sm">
           <CardContent className="p-5 flex items-center gap-4">
             <Avatar className="w-16 h-16 rounded-full ring-2 ring-blue-500/25 shadow-md">
@@ -421,25 +421,23 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
                     return (
                       <div key={idx} className="p-4 space-y-3">
                         <div className="flex items-center gap-3.5">
-                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                            currentThemeMode === 'dark' ? 'bg-indigo-500/15 text-indigo-500 dark:text-indigo-400' :
+                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${currentThemeMode === 'dark' ? 'bg-indigo-500/15 text-indigo-500 dark:text-indigo-400' :
                             currentThemeMode === 'light' ? 'bg-amber-500/15 text-amber-500' :
-                            'bg-blue-500/15 text-blue-500'
-                          }`}>
+                              'bg-blue-500/15 text-blue-500'
+                            }`}>
                             {currentThemeMode === 'dark' ? <Moon size={20} /> : currentThemeMode === 'light' ? <Sun size={20} /> : <Laptop size={20} />}
                           </div>
                           <div className="flex-1 min-w-0 text-left">
                             <p className="font-semibold text-sm text-foreground">Theme Appearance</p>
                             <p className="text-[11px] text-muted-foreground font-medium truncate mt-0.5">
                               {currentThemeMode === 'system' ? 'Follows device appearance automatically' :
-                               currentThemeMode === 'dark' ? 'High-contrast dark theme active' : 'Clean light theme active'}
+                                currentThemeMode === 'dark' ? 'High-contrast dark theme active' : 'Clean light theme active'}
                             </p>
                           </div>
-                          <Badge variant="secondary" className={`text-[10px] font-bold capitalize shrink-0 ${
-                            currentThemeMode === 'system' ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20' :
+                          <Badge variant="secondary" className={`text-[10px] font-bold capitalize shrink-0 ${currentThemeMode === 'system' ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20' :
                             currentThemeMode === 'light' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20' :
-                            'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20'
-                          }`}>
+                              'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20'
+                            }`}>
                             {currentThemeMode === 'system' ? 'System' : currentThemeMode}
                           </Badge>
                         </div>
@@ -450,11 +448,10 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
                             type="button"
                             variant="ghost"
                             onClick={() => handleSelectTheme('system')}
-                            className={`h-9 flex items-center justify-center gap-2 rounded-xl text-xs transition-all ${
-                              currentThemeMode === 'system'
-                                ? 'bg-card text-primary shadow-sm border border-border/80 font-bold hover:bg-card'
-                                : 'text-muted-foreground hover:text-foreground font-semibold'
-                            }`}
+                            className={`h-9 flex items-center justify-center gap-2 rounded-xl text-xs transition-all ${currentThemeMode === 'system'
+                              ? 'bg-card text-primary shadow-sm border border-border/80 font-bold hover:bg-card'
+                              : 'text-muted-foreground hover:text-foreground font-semibold'
+                              }`}
                           >
                             <Laptop size={14} className={currentThemeMode === 'system' ? 'text-primary' : ''} />
                             <span>System</span>
@@ -464,11 +461,10 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
                             type="button"
                             variant="ghost"
                             onClick={() => handleSelectTheme('light')}
-                            className={`h-9 flex items-center justify-center gap-2 rounded-xl text-xs transition-all ${
-                              currentThemeMode === 'light'
-                                ? 'bg-card text-amber-600 dark:text-amber-400 shadow-sm border border-border/80 font-bold hover:bg-card'
-                                : 'text-muted-foreground hover:text-foreground font-semibold'
-                            }`}
+                            className={`h-9 flex items-center justify-center gap-2 rounded-xl text-xs transition-all ${currentThemeMode === 'light'
+                              ? 'bg-card text-amber-600 dark:text-amber-400 shadow-sm border border-border/80 font-bold hover:bg-card'
+                              : 'text-muted-foreground hover:text-foreground font-semibold'
+                              }`}
                           >
                             <Sun size={14} className={currentThemeMode === 'light' ? 'text-amber-500' : ''} />
                             <span>Light</span>
@@ -478,11 +474,10 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
                             type="button"
                             variant="ghost"
                             onClick={() => handleSelectTheme('dark')}
-                            className={`h-9 flex items-center justify-center gap-2 rounded-xl text-xs transition-all ${
-                              currentThemeMode === 'dark'
-                                ? 'bg-card text-indigo-600 dark:text-indigo-400 shadow-sm border border-border/80 font-bold hover:bg-card'
-                                : 'text-muted-foreground hover:text-foreground font-semibold'
-                            }`}
+                            className={`h-9 flex items-center justify-center gap-2 rounded-xl text-xs transition-all ${currentThemeMode === 'dark'
+                              ? 'bg-card text-indigo-600 dark:text-indigo-400 shadow-sm border border-border/80 font-bold hover:bg-card'
+                              : 'text-muted-foreground hover:text-foreground font-semibold'
+                              }`}
                           >
                             <Moon size={14} className={currentThemeMode === 'dark' ? 'text-indigo-400' : ''} />
                             <span>Dark</span>
@@ -497,11 +492,10 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
                     <div
                       key={idx}
                       onClick={item.onClick}
-                      className={`w-full flex items-center gap-3.5 p-4 transition-colors ${
-                        item.onClick 
-                          ? 'cursor-pointer hover:bg-muted/60 active:bg-muted' 
-                          : ''
-                      }`}
+                      className={`w-full flex items-center gap-3.5 p-4 transition-colors ${item.onClick
+                        ? 'cursor-pointer hover:bg-muted/60 active:bg-muted'
+                        : ''
+                        }`}
                     >
                       <div className={`w-10 h-10 ${item.bg || ''} ${item.color || ''} rounded-xl flex items-center justify-center shrink-0`}>
                         <Icon size={20} />
@@ -516,8 +510,8 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
                         </Badge>
                       )}
                       {item.toggle ? (
-                        <Switch 
-                          checked={item.checked !== undefined ? item.checked : isDarkMode} 
+                        <Switch
+                          checked={item.checked !== undefined ? item.checked : isDarkMode}
                           onCheckedChange={item.onChange || setIsDarkMode}
                           className="data-[state=checked]:bg-primary"
                         />
@@ -570,15 +564,13 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
                   <div
                     key={file.id || Math.random()}
                     onClick={() => toggleSelect(file.id)}
-                    className={`flex items-center gap-4 p-4 rounded-2xl border-2 transition-all cursor-pointer ${
-                      selectedIds.includes(file.id) 
-                        ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' 
-                        : 'border-transparent bg-white dark:bg-slate-900'
-                    }`}
+                    className={`flex items-center gap-4 p-4 rounded-2xl border-2 transition-all cursor-pointer ${selectedIds.includes(file.id)
+                      ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
+                      : 'border-transparent bg-white dark:bg-slate-900'
+                      }`}
                   >
-                    <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
-                      selectedIds.includes(file.id) ? 'bg-blue-500 border-blue-500' : 'border-slate-200 dark:border-slate-700'
-                    }`}>
+                    <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${selectedIds.includes(file.id) ? 'bg-blue-500 border-blue-500' : 'border-slate-200 dark:border-slate-700'
+                      }`}>
                       {selectedIds.includes(file.id) && <CheckCircle size={14} className="text-white" />}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -623,15 +615,13 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
                   <div
                     key={file.id || Math.random()}
                     onClick={() => toggleHiddenSelect(file.id)}
-                    className={`flex items-center gap-4 p-4 rounded-2xl border-2 transition-all cursor-pointer ${
-                      selectedHiddenIds.includes(file.id) 
-                        ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20' 
-                        : 'border-transparent bg-white dark:bg-slate-900'
-                    }`}
+                    className={`flex items-center gap-4 p-4 rounded-2xl border-2 transition-all cursor-pointer ${selectedHiddenIds.includes(file.id)
+                      ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20'
+                      : 'border-transparent bg-white dark:bg-slate-900'
+                      }`}
                   >
-                    <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
-                      selectedHiddenIds.includes(file.id) ? 'bg-indigo-500 border-indigo-500' : 'border-slate-200 dark:border-slate-700'
-                    }`}>
+                    <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${selectedHiddenIds.includes(file.id) ? 'bg-indigo-500 border-indigo-500' : 'border-slate-200 dark:border-slate-700'
+                      }`}>
                       {selectedHiddenIds.includes(file.id) && <CheckCircle size={14} className="text-white" />}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -668,9 +658,9 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
                   </Button>
                 )}
                 <Button variant="ghost" size="icon" onClick={() => {
-                   setIsTransfersOpen(false);
-                   if (onCloseTransfers) onCloseTransfers();
-                 }} className="rounded-full ml-2">
+                  setIsTransfersOpen(false);
+                  if (onCloseTransfers) onCloseTransfers();
+                }} className="rounded-full ml-2">
                   <X size={20} />
                 </Button>
               </div>
@@ -709,8 +699,8 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
                 ) : (
                   <>
                     {activeUploads.map(t => {
-                      const speedStr = t.speed ? (t.speed > 1048576 ? `${(t.speed/1048576).toFixed(1)} MB/s` : `${(t.speed/1024).toFixed(0)} KB/s`) : 'Calculating...';
-                      const timeStr = t.remainingSeconds ? (t.remainingSeconds > 60 ? `${Math.floor(t.remainingSeconds/60)}m ${Math.round(t.remainingSeconds%60)}s left` : `${Math.round(t.remainingSeconds)}s left`) : '';
+                      const speedStr = t.speed ? (t.speed > 1048576 ? `${(t.speed / 1048576).toFixed(1)} MB/s` : `${(t.speed / 1024).toFixed(0)} KB/s`) : 'Calculating...';
+                      const timeStr = t.remainingSeconds ? (t.remainingSeconds > 60 ? `${Math.floor(t.remainingSeconds / 60)}m ${Math.round(t.remainingSeconds % 60)}s left` : `${Math.round(t.remainingSeconds)}s left`) : '';
                       return (
                         <div key={t.id} className="flex flex-col gap-2 p-4 rounded-2xl bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/30 shadow-sm relative overflow-hidden">
                           <div className="flex items-center gap-3">
@@ -755,7 +745,7 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
                             </div>
                           </div>
                           <div className="w-full bg-blue-100 dark:bg-blue-900/30 rounded-full h-1.5 mt-1 overflow-hidden">
-                            <motion.div 
+                            <motion.div
                               className={`h-full rounded-full ${t.status === 'paused' ? 'bg-amber-500' : 'bg-blue-500'}`}
                               initial={{ width: 0 }}
                               animate={{ width: `${t.progress}%` }}
@@ -769,7 +759,7 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
                       const date = new Date(item.date);
                       const dateStr = date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
                       const timeStr = date.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-                      const sizeStr = item.size ? (item.size > 1048576 ? `${(item.size/1048576).toFixed(1)} MB` : item.size > 1024 ? `${(item.size/1024).toFixed(0)} KB` : `${item.size} B`) : '';
+                      const sizeStr = item.size ? (item.size > 1048576 ? `${(item.size / 1048576).toFixed(1)} MB` : item.size > 1024 ? `${(item.size / 1024).toFixed(0)} KB` : `${item.size} B`) : '';
                       return (
                         <div key={item.id || idx} className="flex items-center gap-3 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-sm group">
                           <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center shrink-0">
@@ -847,7 +837,7 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
                             </div>
                           </div>
                           <div className="w-full bg-blue-100 dark:bg-blue-900/30 rounded-full h-1.5 mt-1 overflow-hidden">
-                            <motion.div 
+                            <motion.div
                               className={`h-full rounded-full ${t.status === 'paused' ? 'bg-amber-500' : 'bg-blue-500'}`}
                               initial={{ width: 0 }}
                               animate={{ width: `${t.progress}%` }}
@@ -861,7 +851,7 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
                       const date = new Date(item.date);
                       const dateStr = date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
                       const timeStr = date.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-                      const sizeStr = item.size ? (item.size > 1048576 ? `${(item.size/1048576).toFixed(1)} MB` : item.size > 1024 ? `${(item.size/1024).toFixed(0)} KB` : `${item.size} B`) : '';
+                      const sizeStr = item.size ? (item.size > 1048576 ? `${(item.size / 1048576).toFixed(1)} MB` : item.size > 1024 ? `${(item.size / 1024).toFixed(0)} KB` : `${item.size} B`) : '';
                       return (
                         <div key={item.id || idx} className="flex items-center gap-3 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-sm group">
                           <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center shrink-0">
@@ -905,7 +895,7 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
                 <X size={20} />
               </Button>
             </div>
-            
+
             <div className="flex-1 overflow-y-auto no-scrollbar p-6 space-y-8 bg-slate-50 dark:bg-slate-950">
               {/* Cover & Avatar Section */}
               <div className="relative rounded-3xl bg-white dark:bg-slate-900 shadow-sm border border-slate-100 dark:border-slate-800 overflow-hidden pb-8">
@@ -928,10 +918,10 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
               <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-800 space-y-5">
                 <div className="space-y-2">
                   <Label className="text-slate-700 dark:text-slate-300 font-semibold ml-1">Display Name</Label>
-                  <Input 
-                    value={displayName} 
-                    onChange={(e) => setDisplayName(e.target.value)} 
-                    className="rounded-2xl border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 px-5 h-14 w-full focus-visible:ring-blue-500" 
+                  <Input
+                    value={displayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    className="rounded-2xl border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 px-5 h-14 w-full focus-visible:ring-blue-500"
                   />
                 </div>
                 <div className="space-y-2">
@@ -942,16 +932,16 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
               </div>
 
               <div className="pt-2">
-                <Button 
+                <Button
                   onClick={() => {
                     if (setUser) {
                       const updatedUser = { ...user, name: displayName };
                       setUser(updatedUser);
                       localStorage.setItem('drive_vault_user', JSON.stringify(updatedUser));
                     }
-                    toast.success('Profile updated'); 
+                    toast.success('Profile updated');
                     setIsProfileOpen(false);
-                  }} 
+                  }}
                   className="w-full h-14 rounded-2xl bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-500/25 font-bold text-lg transition-all active:scale-[0.98]"
                 >
                   Save Changes
@@ -1004,13 +994,13 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
                 </div>
                 <div className="flex items-center justify-between">
                   <Label>Biometric Login</Label>
-                  <Switch 
-                    checked={secBiometric} 
+                  <Switch
+                    checked={secBiometric}
                     onCheckedChange={(val) => {
                       setSecBiometric(val);
                       localStorage.setItem('drive_vault_biometric_enabled', String(val));
-                    }} 
-                    className="data-[state=checked]:bg-blue-600" 
+                    }}
+                    className="data-[state=checked]:bg-blue-600"
                   />
                 </div>
               </div>
@@ -1034,7 +1024,7 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
               </div>
               <Button variant="ghost" size="icon" onClick={() => setIsDiagnosticsOpen(false)} className="rounded-full"><X size={20} /></Button>
             </div>
-            
+
             <div className="flex-1 overflow-y-auto no-scrollbar p-6 space-y-4">
               {/* Cloudflare Edge Card */}
               <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 space-y-4">
@@ -1050,11 +1040,11 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
                           {cfLatency.latencyMs ? `${cfLatency.latencyMs}ms` : cfLatency.status === 'testing' ? 'Testing...' : 'Active'}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-400 font-mono truncate max-w-[260px] md:max-w-md">{CLOUDFLARE_WORKER_URL}</p>
+                      <p className="text-xs text-slate-400 font-mono truncate">{CLOUDFLARE_WORKER_URL}</p>
                     </div>
                   </div>
-                  <Switch 
-                    checked={cfEdgeEnabled} 
+                  <Switch
+                    checked={cfEdgeEnabled}
                     onCheckedChange={(val) => {
                       setCfEdgeEnabled(val);
                       setCloudflareEdgeEnabled(val);
@@ -1082,7 +1072,7 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
                           {renderLatency.latencyMs ? `${renderLatency.latencyMs}ms` : renderLatency.status === 'testing' ? 'Testing...' : 'Active'}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-400 font-mono truncate max-w-[260px] md:max-w-md">{API_BASE_URL}</p>
+                      <p className="text-xs text-slate-400 font-mono truncate">{API_BASE_URL}</p>
                     </div>
                   </div>
                 </div>
@@ -1092,8 +1082,8 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
               </div>
 
               {/* Run Test Button */}
-              <Button 
-                onClick={runDiagnostics} 
+              <Button
+                onClick={runDiagnostics}
                 disabled={isTestingLatency}
                 className="w-full h-12 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-800 dark:hover:bg-slate-700 font-semibold flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
               >

@@ -1013,13 +1013,13 @@ export default function FileExplorer({ files, tokens, breadcrumb, filterType, on
   };
 
   return (
-    <div className="flex-1 p-4 pb-24 md:pb-10 md:p-10 space-y-6 md:space-y-8 max-w-7xl mx-auto w-full transition-colors">
+    <div className="flex-1 p-3.5 sm:p-5 md:p-8 lg:p-10 pb-24 md:pb-10 space-y-5 md:space-y-8 max-w-7xl mx-auto w-full transition-colors">
       <header className="space-y-4">
-        <div className="flex justify-between items-center">
-          <div className="flex flex-col gap-1">
+        <div className="flex justify-between items-center gap-3">
+          <div className="flex flex-col gap-1 min-w-0 flex-1">
             <h1 className="text-2xl font-bold text-slate-900 dark:text-white leading-none">Files</h1>
             {activeSubTab === 'all' && (
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 max-w-[280px] sm:max-w-xl">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 w-full">
                 {breadcrumb.map((b, i) => (
                   <React.Fragment key={b.id}>
                     {i > 0 && <ChevronRight size={13} className="text-slate-400 shrink-0" />}
@@ -1262,7 +1262,7 @@ export default function FileExplorer({ files, tokens, breadcrumb, filterType, on
       {filteredFiles.length === 0 ? (
         isFilesLoading ? (
           view === 'grid' ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-4">
               {Array.from({ length: 10 }).map((_, idx) => (
                 <div key={idx} className="p-3.5 rounded-2xl bg-card/80 border border-border/70 space-y-3">
                   <Skeleton className="aspect-square w-full rounded-xl" />
@@ -1312,7 +1312,7 @@ export default function FileExplorer({ files, tokens, breadcrumb, filterType, on
           </div>
         )
       ) : (
-        <div className={view === 'grid' ? 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4' : 'space-y-1.5'}>
+        <div className={view === 'grid' ? 'grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-4' : 'space-y-1.5'}>
           {filteredFiles.map((file, idx) => renderItem(file, idx))}
         </div>
       )}
@@ -1379,7 +1379,7 @@ export default function FileExplorer({ files, tokens, breadcrumb, filterType, on
       )}
 
       {/* ── FAB: Mobile-only + button (Desktop uses top-right "+ New" button so it never overlaps 3-dot menus) ── */}
-      <div className="fixed bottom-24 right-5 z-50 md:hidden">
+      <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 sm:right-6 z-50 md:hidden">
         <motion.button
           whileTap={{ scale: 0.92 }}
           onClick={() => setShowUploadSheet(true)}

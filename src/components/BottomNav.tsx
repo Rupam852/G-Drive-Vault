@@ -17,7 +17,7 @@ export default function BottomNav({ activeTab, setActiveTab }: BottomNavProps) {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed bottom-0 left-0 right-0 bg-card/90 backdrop-blur-xl border-t border-border px-4 py-2 flex justify-around items-center z-50 transition-colors md:hidden shadow-[0_-4px_24px_rgba(0,0,0,0.06)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.35)]"
+      className="fixed bottom-0 left-0 right-0 bg-card/90 backdrop-blur-xl border-t border-border px-2 sm:px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] flex justify-around items-center z-50 transition-colors md:hidden shadow-[0_-4px_24px_rgba(0,0,0,0.06)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.35)]"
     >
       {tabs.map((tab) => {
         const Icon = tab.icon;

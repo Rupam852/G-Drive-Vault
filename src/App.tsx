@@ -2522,7 +2522,7 @@ function MainApp() {
           onDragOver={handleDragOver}
           onDrop={handleDrop}
         >
-      <div className="flex flex-col md:flex-row min-h-screen overflow-hidden">
+      <div className="flex flex-col md:flex-row min-h-dvh overflow-x-hidden">
         {/* Desktop Sidebar */}
         <Sidebar
           activeTab={activeTab}
@@ -2543,10 +2543,10 @@ function MainApp() {
         {/* Main Content Area */}
         <main
           ref={mainScrollRef}
-          className="flex-1 relative flex flex-col min-h-screen md:max-h-screen overflow-y-auto w-full md:bg-white dark:md:bg-slate-900 md:shadow-2xl md:shadow-slate-200/50 dark:md:shadow-none"
+          className="flex-1 relative flex flex-col min-h-dvh md:max-h-dvh overflow-y-auto overflow-x-hidden w-full md:bg-white dark:md:bg-slate-900 md:shadow-2xl md:shadow-slate-200/50 dark:md:shadow-none"
         >
-          {/* Mobile centered container look for mobile widths, full width for desktop widths */}
-          <div className="w-full max-w-md mx-auto md:max-w-none md:mx-0 flex-1 flex flex-col">
+          {/* Full fluid width on mobile & tablet, centered within each screen's max-w container */}
+          <div className="w-full flex-1 flex flex-col">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeTab}

@@ -36,7 +36,7 @@ export default function Sidebar({ activeTab, setActiveTab, user, onLogout, onSwi
     .toUpperCase();
 
   return (
-    <aside className="hidden md:flex flex-col w-72 h-screen bg-sidebar border-r border-sidebar-border sticky top-0 transition-colors z-40">
+    <aside className="hidden md:flex flex-col md:w-64 lg:w-72 shrink-0 h-dvh bg-sidebar border-r border-sidebar-border sticky top-0 transition-colors z-40">
       <div className="p-7">
         <div className="flex items-center gap-3 mb-9">
           <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center text-white">

@@ -692,7 +692,7 @@ export default function Dashboard({ user, tokens, files, recentFiles, storageInf
   };
 
   return (
-    <div className="flex-1 p-4 pb-6 md:pb-8 md:p-10 space-y-6 md:space-y-10 max-w-7xl mx-auto w-full">
+    <div className="flex-1 p-3.5 sm:p-5 md:p-8 lg:p-10 pb-6 md:pb-8 space-y-6 md:space-y-8 max-w-7xl mx-auto w-full">
       <header className="flex justify-between items-center mb-2">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center text-blue-600 md:hidden">
@@ -885,7 +885,7 @@ export default function Dashboard({ user, tokens, files, recentFiles, storageInf
         </DialogContent>
       </Dialog>
 
-      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
         {stats.categories.map((cat, idx) => {
           const Icon = iconMap[cat.type] || File;
           const theme = categoryThemeMap[cat.type] || categoryThemeMap.other;
@@ -996,7 +996,7 @@ export default function Dashboard({ user, tokens, files, recentFiles, storageInf
           const displayRecentFiles = [...baseRecent].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
           return displayRecentFiles.length === 0 ? (
             currentSyncState === 'syncing' ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4">
                 {Array.from({ length: 6 }).map((_, idx) => (
                   <Card key={idx} className="rounded-2xl bg-card/80 border-border/70">
                     <CardContent className="flex items-center gap-3.5 p-3.5">
