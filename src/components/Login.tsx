@@ -133,7 +133,8 @@ export default function Login({ onLoginSuccess, isDarkMode = false, onToggleThem
         return;
       }
 
-      const response = await fetch(`${API_BASE_URL}/api/auth/url`);
+      const redirectUri = `${window.location.origin}/auth/callback`;
+      const response = await fetch(`${API_BASE_URL}/api/auth/url?redirectUri=${encodeURIComponent(redirectUri)}`);
       if (!response.ok) {
         popup.close();
         throw new Error('Could not get auth URL from server');

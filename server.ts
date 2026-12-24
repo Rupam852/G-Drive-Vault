@@ -83,8 +83,21 @@ app.use(session({
   },
 }));
 
+function isAllowedRedirectUri(uri?: string): uri is string {
+  if (!uri || typeof uri !== 'string') return false;
+  try {
+    const parsed = new URL(uri);
+    const isHttps = parsed.protocol === 'https:';
+    const isLocalhost = parsed.protocol === 'http:' && (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1');
+    const isCallbackPath = parsed.pathname === '/auth/callback' || parsed.pathname === '/auth/callback/';
+    return (isHttps || isLocalhost) && isCallbackPath;
+  } catch {
+    return false;
+  }
+}
+
 // Helper to get OAuth client
-function getOAuth2Client(req: express.Request, res?: express.Response) {
+function getOAuth2Client(req: express.Request, res?: express.Response, customRedirectUri?: string) {
   // Use APP_URL if available (injected by AI Studio), otherwise fallback to dynamic detection
   // The OAuth skill recommends using APP_URL as it's more reliable behind proxies
   let baseUrl = process.env.APP_URL;
@@ -97,7 +110,9 @@ function getOAuth2Client(req: express.Request, res?: express.Response) {
 
   // Ensure no trailing slash on baseUrl for consistency
   baseUrl = baseUrl.replace(/\/$/, '');
-  const redirectUri = `${baseUrl}/auth/callback`;
+  const redirectUri = isAllowedRedirectUri(customRedirectUri)
+    ? customRedirectUri
+    : `${baseUrl}/auth/callback`;
   
   console.log('Constructed Redirect URI:', redirectUri);
   
@@ -299,7 +314,8 @@ app.get('/api/auth/health', (req, res) => {
 
 // Auth Routes
 app.get('/api/auth/url', (req, res) => {
-  const client = getOAuth2Client(req);
+  const customRedirectUri = typeof req.query.redirectUri === 'string' ? req.query.redirectUri : undefined;
+  const client = getOAuth2Client(req, undefined, customRedirectUri);
   const url = client.generateAuthUrl({
     access_type: 'offline',
     scope: [
@@ -315,13 +331,14 @@ app.get('/api/auth/url', (req, res) => {
   res.json({ url });
 });
 
-// Native OAuth handler for Mobile Apps
+// Native OAuth handler for Mobile Apps (and frontend-hosted Web callback)
 app.post('/api/auth/native', async (req, res) => {
-  const { code } = req.body;
+  const { code, redirectUri } = req.body;
   if (!code) return res.status(400).send('Missing code');
 
   try {
-    const client = getOAuth2Client(req);
+    const customRedirectUri = typeof redirectUri === 'string' ? redirectUri : undefined;
+    const client = getOAuth2Client(req, undefined, customRedirectUri);
     const { tokens } = await client.getToken(code);
 
     // ── PostgreSQL Token Persistence ──────────────────────────────────────

@@ -25,6 +25,7 @@ import { formatBytes } from './utils';
 import TransfersModal from './components/TransfersModal';
 import SignOutLoadingDialog from './components/SignOutLoadingDialog';
 import Login from './components/Login';
+import OAuthCallback from './components/OAuthCallback';
 import { FileItem } from './types';
 import { Toaster } from '@/components/ui/sonner';
 import { toast } from 'sonner';
@@ -133,6 +134,16 @@ function isVersionOlder(current: string, latest: string): boolean {
 }
 
 export default function App() {
+  if (
+    typeof window !== 'undefined' &&
+    (window.location.pathname === '/auth/callback' || window.location.pathname === '/auth/callback/')
+  ) {
+    return <OAuthCallback />;
+  }
+  return <MainApp />;
+}
+
+function MainApp() {
   const [activeTab, setActiveTab] = useState(() => {
     const saved = sessionStorage.getItem('drive_vault_active_tab');
     return saved || 'home';
@@ -594,7 +605,8 @@ export default function App() {
         console.log('[App] User not authenticated (401)');
         clearUserCache(user?.email);
         setUser(null);
-        localStorage.removeItem('drive_vault_user');
+        clearUserCache(user?.email);
+    localStorage.removeItem('drive_vault_user');
         localStorage.removeItem('drive_vault_tokens');
 
         if (Capacitor.isNativePlatform()) {
@@ -2138,6 +2150,7 @@ export default function App() {
       await new Promise(r => setTimeout(r, 850 - elapsed));
     }
 
+    clearUserCache(user?.email);
     localStorage.removeItem('drive_vault_user');
     localStorage.removeItem('drive_vault_tokens');
     sessionStorage.removeItem('drive_vault_active_tab');
@@ -2271,42 +2284,6 @@ export default function App() {
         <div className="w-12 h-12 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin mb-4"></div>
         <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">Loading Drive Vault...</p>
       </div>
-    );
-  }
-
-  if (!user) {
-    return (
-      <>
-        <Login 
-          onLoginSuccess={fetchUser} 
-          isDarkMode={isDarkMode} 
-          onToggleTheme={() => handleSetIsDarkMode(!isDarkMode)} 
-        />
-        <SignOutLoadingDialog
-          visible={isSigningOut}
-          title={signOutTitle}
-          subtitle={signOutSubtitle}
-        />
-        <Toaster
-          theme={isDarkMode ? 'dark' : 'light'}
-          position="top-center"
-          richColors
-          closeButton
-          toastOptions={{
-            style: {
-              background: isDarkMode ? 'rgba(15, 23, 42, 0.95)' : 'rgba(255, 255, 255, 0.95)',
-              backdropFilter: 'blur(16px)',
-              border: isDarkMode ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(0, 0, 0, 0.08)',
-              color: isDarkMode ? '#fff' : '#0f172a',
-              borderRadius: '16px',
-              boxShadow: isDarkMode ? '0 20px 25px -5px rgba(0, 0, 0, 0.5)' : '0 10px 25px -5px rgba(0, 0, 0, 0.1)',
-              fontSize: '14px',
-              fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-              padding: '12px 16px'
-            }
-          }}
-        />
-      </>
     );
   }
 
@@ -2530,13 +2507,21 @@ export default function App() {
   };
 
   return (
-    <div
-      className="min-h-screen bg-slate-50 dark:bg-slate-950 font-sans text-slate-900 dark:text-slate-100 selection:bg-blue-100 transition-colors duration-300"
-      onDragEnter={handleDragEnter}
-      onDragLeave={handleDragLeave}
-      onDragOver={handleDragOver}
-      onDrop={handleDrop}
-    >
+    <>
+      {!user ? (
+        <Login
+          onLoginSuccess={fetchUser}
+          isDarkMode={isDarkMode}
+          onToggleTheme={() => handleSetIsDarkMode(!isDarkMode)}
+        />
+      ) : (
+        <div
+          className="min-h-screen bg-background font-sans text-foreground selection:bg-primary/15 transition-colors duration-300"
+          onDragEnter={handleDragEnter}
+          onDragLeave={handleDragLeave}
+          onDragOver={handleDragOver}
+          onDrop={handleDrop}
+        >
       <div className="flex flex-col md:flex-row min-h-screen overflow-hidden">
         {/* Desktop Sidebar */}
         <Sidebar
@@ -2650,13 +2635,6 @@ export default function App() {
             setTransfers(prev => prev.filter(t => t.status !== 'completed'));
           }}
         />
-
-        {/* ── SIGN-OUT LOADING SPINNER DIALOG (matches Android SignOutLoadingDialog.kt) ── */}
-        <SignOutLoadingDialog
-          visible={isSigningOut}
-          title={signOutTitle}
-          subtitle={signOutSubtitle}
-        />
       </div>
 
       {/* ── BLOCKING FORCE-UPDATE POPUP ── */}
@@ -2705,6 +2683,27 @@ export default function App() {
         )}
       </AnimatePresence>
 
+      {/* Global Drag & Drop Overlay */}
+      {isGlobalDragging && (
+        <div className="fixed inset-0 z-[9999] bg-blue-500/20 backdrop-blur-md flex items-center justify-center pointer-events-none transition-all">
+          <div className="bg-white dark:bg-slate-900 p-10 rounded-[3rem] shadow-2xl flex flex-col items-center border-4 border-blue-500 border-dashed">
+            <div className="w-24 h-24 bg-blue-500/20 rounded-full flex items-center justify-center text-blue-500 animate-bounce mb-6">
+              <Cloud size={48} />
+            </div>
+            <h2 className="text-3xl font-black text-slate-900 dark:text-white mb-2">Drop to Upload</h2>
+            <p className="text-slate-500 font-medium">Release your files to upload them instantly</p>
+          </div>
+        </div>
+      )}
+        </div>
+      )}
+
+      {/* Single persistent Sign-Out overlay & Toaster across user -> null transition (zero flicker) */}
+      <SignOutLoadingDialog
+        visible={isSigningOut}
+        title={signOutTitle}
+        subtitle={signOutSubtitle}
+      />
       <Toaster
         theme={isDarkMode ? 'dark' : 'light'}
         position="top-center"
@@ -2724,20 +2723,7 @@ export default function App() {
           }
         }}
       />
-
-      {/* Global Drag & Drop Overlay */}
-      {isGlobalDragging && (
-        <div className="fixed inset-0 z-[9999] bg-blue-500/20 backdrop-blur-md flex items-center justify-center pointer-events-none transition-all">
-          <div className="bg-white dark:bg-slate-900 p-10 rounded-[3rem] shadow-2xl flex flex-col items-center border-4 border-blue-500 border-dashed">
-            <div className="w-24 h-24 bg-blue-500/20 rounded-full flex items-center justify-center text-blue-500 animate-bounce mb-6">
-              <Cloud size={48} />
-            </div>
-            <h2 className="text-3xl font-black text-slate-900 dark:text-white mb-2">Drop to Upload</h2>
-            <p className="text-slate-500 font-medium">Release your files to upload them instantly</p>
-          </div>
-        </div>
-      )}
-    </div>
+    </>
   );
 }
 
