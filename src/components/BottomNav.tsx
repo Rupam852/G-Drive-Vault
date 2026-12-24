@@ -1,5 +1,6 @@
 import { Home, Folder, Settings } from 'lucide-react';
 import { motion } from 'motion/react';
+import { Button } from '@/components/ui/button';
 
 interface BottomNavProps {
   activeTab: string;
@@ -14,36 +15,43 @@ export default function BottomNav({ activeTab, setActiveTab }: BottomNavProps) {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-gray-100 dark:border-slate-800 px-6 py-3 flex justify-between items-center z-50 transition-colors md:hidden">
+    <nav
+      aria-label="Mobile navigation"
+      className="fixed bottom-0 left-0 right-0 bg-card/90 backdrop-blur-xl border-t border-border px-4 py-2 flex justify-around items-center z-50 transition-colors md:hidden shadow-[0_-4px_24px_rgba(0,0,0,0.06)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.35)]"
+    >
       {tabs.map((tab) => {
         const Icon = tab.icon;
         const isActive = activeTab === tab.id;
-        
+
         return (
-          <button
+          <Button
             key={tab.id}
+            variant="ghost"
             onClick={() => setActiveTab(tab.id)}
-            className="flex flex-col items-center gap-1 relative px-4 py-2 rounded-2xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            aria-current={isActive ? 'page' : undefined}
+            className={`h-auto flex-col items-center gap-1 relative px-5 py-2 rounded-2xl transition-all ${
+              isActive
+                ? 'bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary'
+                : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
+            }`}
           >
             <motion.div
-              animate={{
-                scale: isActive ? 1.2 : 1,
-                color: isActive ? '#3b82f6' : '#94a3b8',
-              }}
-              className="p-1"
+              animate={{ scale: isActive ? 1.12 : 1 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+              className="p-0.5"
             >
-              <Icon size={24} />
+              <Icon size={22} />
             </motion.div>
-            <span className={`text-[10px] font-medium ${isActive ? 'text-blue-500' : 'text-slate-400'}`}>
+            <span className={`text-[10px] font-semibold tracking-tight ${isActive ? 'text-primary' : 'text-muted-foreground'}`}>
               {tab.label}
             </span>
             {isActive && (
               <motion.div
                 layoutId="activeTab"
-                className="absolute -top-1 w-1 h-1 bg-blue-500 rounded-full"
+                className="absolute -top-0.5 w-6 h-1 bg-primary rounded-full"
               />
             )}
-          </button>
+          </Button>
         );
       })}
     </nav>

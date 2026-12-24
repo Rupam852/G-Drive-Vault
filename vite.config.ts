@@ -40,6 +40,24 @@ export default defineConfig(({ mode }) => {
             }
           : undefined,
     },
-    chunkSizeWarningLimit: 1000,
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'vendor-react': ['react', 'react-dom'],
+            'vendor-motion': ['motion'],
+            'vendor-ui': ['lucide-react', '@base-ui/react', 'sonner'],
+            'vendor-capacitor': [
+              '@capacitor/core',
+              '@capacitor/app',
+              '@capacitor/filesystem',
+              '@capawesome/capacitor-google-sign-in',
+              '@capgo/capacitor-native-biometric',
+            ],
+          },
+        },
+      },
+    },
+    chunkSizeWarningLimit: 600,
   };
 });

@@ -4,20 +4,28 @@ import { cn } from "@/lib/utils"
 
 function Progress({
   className,
+  trackClassName,
+  indicatorClassName,
   children,
   value,
   ...props
-}: ProgressPrimitive.Root.Props) {
+}: ProgressPrimitive.Root.Props & {
+  trackClassName?: string
+  indicatorClassName?: string
+}) {
   return (
     <ProgressPrimitive.Root
       value={value}
       data-slot="progress"
-      className={cn("flex flex-wrap gap-3", className)}
+      className={cn("flex flex-wrap gap-3 w-full", className)}
       {...props}
     >
       {children}
-      <ProgressTrack>
-        <ProgressIndicator />
+      <ProgressTrack className={trackClassName}>
+        <ProgressIndicator
+          className={indicatorClassName}
+          style={value && value > 0 ? { minWidth: "0.75rem" } : undefined}
+        />
       </ProgressTrack>
     </ProgressPrimitive.Root>
   )
@@ -27,7 +35,7 @@ function ProgressTrack({ className, ...props }: ProgressPrimitive.Track.Props) {
   return (
     <ProgressPrimitive.Track
       className={cn(
-        "relative flex h-1 w-full items-center overflow-x-hidden rounded-full bg-muted",
+        "relative flex h-2.5 w-full items-center overflow-hidden rounded-full bg-muted/80 ring-1 ring-border/40",
         className
       )}
       data-slot="progress-track"
@@ -43,7 +51,10 @@ function ProgressIndicator({
   return (
     <ProgressPrimitive.Indicator
       data-slot="progress-indicator"
-      className={cn("h-full bg-primary transition-all", className)}
+      className={cn(
+        "h-full rounded-full bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-500 shadow-[0_0_10px_rgba(59,130,246,0.45)] transition-all duration-500 ease-out",
+        className
+      )}
       {...props}
     />
   )

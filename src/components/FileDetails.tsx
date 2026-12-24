@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { FileItem } from '../types';
 import { Image, Video, FileText, Music, File, Trash2, Share2, Info, Calendar, HardDrive, Maximize2, Minimize2, X, ExternalLink, RefreshCw, Download, Smartphone, FileArchive, FileQuestion, Zap, Gauge, Cloud } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -137,41 +138,42 @@ export default function FileDetails({ file, isOpen, tokens, onClose, onDelete, o
           setIsLoading(true);
           (async () => {
             try {
-              // 1. Try Cloudflare Edge CDN stream first for 0-Render-bandwidth document/PDF preview
-              const cfStreamUrl = getCloudflareStreamUrl(file.id, tokens);
-              let docStreamUrl = cfStreamUrl;
+              const isGoogleWorkspaceDoc = file.mimeType?.startsWith('application/vnd.google-apps.');
+              const isNativePdf =
+                file.name.toLowerCase().endsWith('.pdf') ||
+                file.mimeType === 'application/pdf' ||
+                isGoogleWorkspaceDoc;
 
-              // 2. Fallback to Render backend signed proxy only if Cloudflare is not available
-              if (!docStreamUrl) {
-                try {
-                  const ticketRes = await fetch(`${API_BASE_URL}/api/drive/download/ticket`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ tokens }),
-                  });
-                  if (ticketRes.ok && active) {
-                    const { ticketId } = await ticketRes.json();
-                    docStreamUrl = `${API_BASE_URL}/api/drive/download/${file.id}?ticket=${ticketId}&inline=true&v=${Date.now()}`;
-                  }
-                } catch (ticketErr) {
-                  console.warn('Backend ticket fetch failed:', ticketErr);
+              // Always use backend signed inline URL for documents/PDFs so Content-Disposition: inline
+              // is guaranteed and Google Workspace Docs are exported as PDFs cleanly.
+              let docStreamUrl: string | null = null;
+              try {
+                const ticketRes = await fetch(`${API_BASE_URL}/api/drive/download/ticket`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ tokens }),
+                });
+                if (ticketRes.ok && active) {
+                  const { ticketId } = await ticketRes.json();
+                  docStreamUrl = `${API_BASE_URL}/api/drive/download/${file.id}?ticket=${ticketId}&inline=true&v=${Date.now()}`;
                 }
+              } catch (ticketErr) {
+                console.warn('Backend ticket fetch failed:', ticketErr);
               }
 
               if (docStreamUrl && active) {
                 setRawProxyUrl(docStreamUrl);
-                const fileNameLower = file.name.toLowerCase();
-                const isPdf = fileNameLower.endsWith('.pdf') || file.mimeType === 'application/pdf';
 
-                if (isPdf) {
-                  // Direct native PDF viewing in browser (zero dependency on Google Docs viewer, instant!)
+                if (isNativePdf) {
+                  // Direct native PDF viewing in browser (zero dependency on Google Docs gview)
                   setPreviewUrl(docStreamUrl);
                 } else if (docViewerType === 'office') {
-                  const officeUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(docStreamUrl)}`;
+                  const officeUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(docStreamUrl)}`;
                   setPreviewUrl(officeUrl);
                 } else {
-                  const viewerUrl = `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(docStreamUrl)}`;
-                  setPreviewUrl(viewerUrl);
+                  // Use Google Drive's official embed preview instead of legacy docs.google.com/gview
+                  // (gview fails on private/tokenized proxy URLs and triggers unwanted file downloads)
+                  setPreviewUrl(`https://drive.google.com/file/d/${file.id}/preview`);
                 }
               } else if (active) {
                 setPreviewError(true);
@@ -198,13 +200,16 @@ export default function FileDetails({ file, isOpen, tokens, onClose, onDelete, o
   // Handle switching document viewer engines
   useEffect(() => {
     if (!rawProxyUrl || !file || file.type !== 'document') return;
-    const isPdf = file.name.toLowerCase().endsWith('.pdf') || file.mimeType === 'application/pdf';
-    if (isPdf) return;
+    const isNativePdf =
+      file.name.toLowerCase().endsWith('.pdf') ||
+      file.mimeType === 'application/pdf' ||
+      file.mimeType?.startsWith('application/vnd.google-apps.');
+    if (isNativePdf) return;
 
     if (docViewerType === 'office') {
-      setPreviewUrl(`https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(rawProxyUrl)}`);
+      setPreviewUrl(`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(rawProxyUrl)}`);
     } else {
-      setPreviewUrl(`https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(rawProxyUrl)}`);
+      setPreviewUrl(`https://drive.google.com/file/d/${file.id}/preview`);
     }
   }, [docViewerType, rawProxyUrl, file]);
 
@@ -238,9 +243,13 @@ export default function FileDetails({ file, isOpen, tokens, onClose, onDelete, o
   const renderPreviewContent = (fullscreen = false) => {
     if (isLoading) {
       return (
-        <div className="flex flex-col items-center gap-3 text-slate-400">
-          <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm font-medium">Loading preview...</p>
+        <div className="w-full h-full flex flex-col items-center justify-center gap-4 p-6">
+          <Skeleton className="w-full max-w-md h-44 rounded-2xl bg-slate-800/70" />
+          <div className="w-full max-w-md space-y-2">
+            <Skeleton className="h-3.5 w-2/3 mx-auto bg-slate-800/70" />
+            <Skeleton className="h-2.5 w-1/2 mx-auto bg-slate-800/50" />
+          </div>
+          <p className="text-xs text-slate-400 font-medium">Loading preview...</p>
         </div>
       );
     }
@@ -309,44 +318,8 @@ export default function FileDetails({ file, isOpen, tokens, onClose, onDelete, o
     }
 
     if (file.type === 'video') {
-      const isEdge = isEdgeCdnUrl(previewUrl);
       return (
         <div className="flex flex-col w-full h-full">
-          {/* Edge Stream Accelerator Pill */}
-          <div className="flex items-center justify-between px-3 py-1.5 mb-2 rounded-xl bg-slate-900/80 border border-slate-800 text-[11px] shrink-0">
-            <div className="flex items-center gap-1.5">
-              {isEdge ? (
-                <>
-                  <span className="flex h-2 w-2 relative">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                  </span>
-                  <span className="font-bold text-emerald-400 flex items-center gap-1">
-                    <Zap size={13} className="fill-emerald-400" /> Cloudflare Edge CDN (Ultra-Fast)
-                  </span>
-                </>
-              ) : (
-                <span className="font-semibold text-slate-400 flex items-center gap-1">
-                  <Cloud size={13} /> Render Standard Stream
-                </span>
-              )}
-            </div>
-            <div className="flex items-center gap-1">
-              <span className="text-[10px] text-slate-400 font-medium mr-1">Speed:</span>
-              {[0.75, 1, 1.25, 1.5, 2].map((spd) => (
-                <button
-                  key={spd}
-                  onClick={() => {
-                    const el = document.getElementById('preview-video-element') as HTMLVideoElement;
-                    if (el) el.playbackRate = spd;
-                  }}
-                  className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 active:scale-95 transition-all"
-                >
-                  {spd}x
-                </button>
-              ))}
-            </div>
-          </div>
           <div className="flex-1 min-h-0 relative">
             <YouTubeWebPlayer
               src={previewUrl}
@@ -376,20 +349,8 @@ export default function FileDetails({ file, isOpen, tokens, onClose, onDelete, o
     }
 
     if (file.type === 'audio') {
-      const isEdge = isEdgeCdnUrl(previewUrl);
       return (
         <div className="flex flex-col items-center gap-4 p-4 w-full min-w-0">
-          <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/80 border border-slate-800 text-[11px]">
-            {isEdge ? (
-              <span className="font-bold text-emerald-400 flex items-center gap-1">
-                <Zap size={12} className="fill-emerald-400" /> Cloudflare Edge CDN Stream
-              </span>
-            ) : (
-              <span className="font-semibold text-slate-400 flex items-center gap-1">
-                <Cloud size={12} /> Render Standard Stream
-              </span>
-            )}
-          </div>
           <YouTubeWebAudioPlayer
             src={previewUrl}
             fileName={file.name}
@@ -418,10 +379,13 @@ export default function FileDetails({ file, isOpen, tokens, onClose, onDelete, o
     }
 
     if (file.type === 'document' && previewUrl) {
-      const isPdf = file.name.toLowerCase().endsWith('.pdf') || file.mimeType === 'application/pdf';
+      const isNativePdf =
+        file.name.toLowerCase().endsWith('.pdf') ||
+        file.mimeType === 'application/pdf' ||
+        file.mimeType?.startsWith('application/vnd.google-apps.');
       return (
         <div className="w-full h-full flex flex-col bg-slate-900 rounded-2xl overflow-hidden border border-slate-800">
-          {!isPdf && (
+          {!isNativePdf && (
             <div className="flex items-center justify-between px-3 py-2 bg-slate-800/90 border-b border-slate-700/60 text-xs shrink-0">
               <div className="flex items-center gap-1.5">
                 <span className="text-slate-400 font-medium text-[11px]">Engine:</span>
@@ -448,14 +412,6 @@ export default function FileDetails({ file, isOpen, tokens, onClose, onDelete, o
                   Office Online
                 </button>
               </div>
-              <button
-                type="button"
-                onClick={() => onDownload(file)}
-                className="flex items-center gap-1.5 text-xs text-blue-400 hover:text-blue-300 font-medium px-2 py-1 rounded-lg hover:bg-slate-700/50 transition-all cursor-pointer"
-              >
-                <Download size={13} />
-                <span>Download</span>
-              </button>
             </div>
           )}
           <iframe
@@ -545,111 +501,55 @@ export default function FileDetails({ file, isOpen, tokens, onClose, onDelete, o
   return (
     <>
       <Dialog open={isOpen && !isExpanded} onOpenChange={onClose}>
-        <DialogContent className="w-[95vw] sm:max-w-xl max-h-[90dvh] flex flex-col bg-[#0F172A] border-slate-800 text-white rounded-[2rem] overflow-hidden p-0 gap-0 shadow-2xl [&>button]:hidden">
-          
-          {/* Scrollable Content Area */}
-          <div className="overflow-y-auto flex-1 no-scrollbar custom-scrollbar">
-            <div className="p-6 pb-0">
-              <div className="flex items-center justify-between gap-4 mb-2">
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <div className="p-2 bg-blue-500/10 rounded-xl text-blue-500 shrink-0">
-                    <Icon size={22} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h2 className="text-base sm:text-lg font-bold break-words break-all leading-tight text-white line-clamp-2" title={file.name}>
-                      {file.name}
-                    </h2>
-                    <p className="text-[10px] uppercase tracking-widest text-slate-500 font-bold mt-0.5">File Details</p>
-                  </div>
-                </div>
-                <button 
-                  onClick={onClose} 
-                  className="w-8 h-8 rounded-full bg-slate-800/50 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-white transition-colors shrink-0"
-                >
-                  <X size={16} />
-                </button>
+        <DialogContent className="w-[95vw] sm:max-w-3xl max-h-[90dvh] flex flex-col bg-slate-950 border border-slate-800/80 text-white rounded-3xl overflow-hidden p-0 gap-0 shadow-2xl [&>button]:hidden">
+          {/* Clean Top Header: File Name + Fullscreen + Close */}
+          <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-slate-800/70 bg-slate-900/70 backdrop-blur-md shrink-0">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <div className="p-2 bg-blue-500/10 rounded-xl text-blue-400 shrink-0">
+                <Icon size={18} />
               </div>
+              <h2 className="text-sm sm:text-base font-semibold truncate text-white" title={file.name}>
+                {file.name}
+              </h2>
             </div>
-
-            <div className="p-6 space-y-6">
-              {/* Preview area */}
-              <div
-                className={`
-                  ${file.type === 'video' ? 'aspect-video' : file.type === 'document' ? 'aspect-[4/5] min-h-[400px] max-h-[65vh]' : file.type === 'other' ? 'py-8' : file.type === 'audio' ? 'h-auto' : 'aspect-square max-h-[280px]'}
-                  w-full bg-[#1e293b]/50 rounded-2xl flex items-center justify-center text-slate-700 overflow-hidden border border-slate-800/50 relative group
-                  ${(file.type !== 'video' && file.type !== 'audio' && file.type !== 'document') ? 'cursor-pointer' : ''}
-                `}
-                onClick={() => {
-                  if (!previewError && file.type !== 'video' && file.type !== 'audio' && file.type !== 'document') {
-                    setIsExpanded(true);
-                  }
-                }}
+            <div className="flex items-center gap-1.5 shrink-0">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setIsExpanded(true)}
+                className="w-9 h-9 rounded-full bg-slate-800/70 hover:bg-slate-700 text-slate-300 hover:text-white"
+                title="Fullscreen"
               >
-                {renderPreviewContent(false)}
-
-                {!previewError && !isLoading && previewUrl && (file.type === 'image') && (
-                  <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
-                    <div className="p-3 bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 text-white flex items-center gap-2">
-                      <Maximize2 size={18} />
-                      <span className="text-xs font-bold">Tap to Fullscreen</span>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="grid grid-cols-2 gap-y-6 px-1">
-                <div className="space-y-1">
-                  <p className="text-[11px] uppercase tracking-[0.15em] text-slate-500 font-extrabold flex items-center gap-1.5">
-                    <HardDrive size={12} /> Size
-                  </p>
-                  <p className="text-xl font-black text-white">{file.size}</p>
-                </div>
-                <div className="space-y-1">
-                  <p className="text-[11px] uppercase tracking-[0.15em] text-slate-500 font-extrabold flex items-center gap-1.5">
-                    <Calendar size={12} /> Date
-                  </p>
-                  <p className="text-xl font-black text-white">{file.date}</p>
-                </div>
-                <div className="col-span-2 space-y-1">
-                  <p className="text-[11px] uppercase tracking-[0.15em] text-slate-500 font-extrabold flex items-center gap-1.5">
-                    <Info size={12} /> Type
-                  </p>
-                  <p className="text-xl font-black text-white capitalize">{file.type}</p>
-                </div>
-              </div>
+                <Maximize2 size={16} />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onClose}
+                className="w-9 h-9 rounded-full bg-slate-800/70 hover:bg-red-500/20 text-slate-300 hover:text-red-400"
+                title="Close"
+              >
+                <X size={17} />
+              </Button>
             </div>
           </div>
 
-          {/* Fixed Footer */}
-          <div className="p-6 pt-4 space-y-3 bg-[#0F172A] border-t border-slate-800/50 shrink-0">
-            <div className="grid grid-cols-2 gap-3">
-              <Button
-                variant="outline"
-                className="rounded-2xl h-14 border-blue-500/20 bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 font-bold"
-                onClick={() => setIsExpanded(true)}
-              >
-                <Maximize2 size={20} className="mr-2" /> View
-              </Button>
-              <Button
-                variant="outline"
-                className="rounded-2xl h-14 border-slate-800 bg-transparent text-white hover:bg-slate-800 font-bold"
-                onClick={() => {
-                  if (file) {
-                    onDownload(file);
-                    onClose();
-                  }
-                }}
-              >
-                <Download size={20} className="mr-2" /> Download
-              </Button>
-            </div>
-            <Button
-              variant="destructive"
-              className="w-full rounded-2xl h-14 bg-red-500/10 text-red-500 hover:bg-red-500/20 border border-red-500/20 font-bold shadow-none"
-              onClick={() => setShowDeleteConfirm(true)}
+          {/* Pure File Preview Area */}
+          <div className="p-3 sm:p-4 flex-1 min-h-0 flex items-center justify-center bg-slate-950 overflow-hidden">
+            <div
+              className={`
+                ${file.type === 'video' ? 'aspect-video max-h-[75dvh]' : file.type === 'document' ? 'h-[72dvh]' : file.type === 'audio' ? 'py-6' : 'min-h-[300px] max-h-[75dvh]'}
+                w-full bg-slate-900/60 rounded-2xl flex items-center justify-center text-slate-500 overflow-hidden border border-slate-800/60 relative group
+                ${(file.type !== 'video' && file.type !== 'audio' && file.type !== 'document') ? 'cursor-pointer' : ''}
+              `}
+              onClick={() => {
+                if (!previewError && file.type !== 'video' && file.type !== 'audio' && file.type !== 'document') {
+                  setIsExpanded(true);
+                }
+              }}
             >
-              <Trash2 size={20} className="mr-2" /> Delete
-            </Button>
+              {renderPreviewContent(false)}
+            </div>
           </div>
         </DialogContent>
       </Dialog>
@@ -658,72 +558,44 @@ export default function FileDetails({ file, isOpen, tokens, onClose, onDelete, o
       <AnimatePresence>
         {isExpanded && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
+            initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            className="fixed inset-0 z-[1000] bg-black/95 backdrop-blur-3xl flex flex-col md:p-6"
+            exit={{ opacity: 0, scale: 0.97 }}
+            className="fixed inset-0 z-[1000] bg-black/95 backdrop-blur-3xl flex flex-col p-3 sm:p-6"
           >
-            <div className="flex items-center justify-between p-4 md:p-0 mb-4 z-10 w-full max-w-7xl mx-auto">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-white/10 rounded-xl text-white">
-                  <Icon size={20} />
+            <div className="flex items-center justify-between gap-3 mb-3 z-10 w-full max-w-7xl mx-auto shrink-0">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="p-2 bg-white/10 rounded-xl text-white shrink-0">
+                  <Icon size={18} />
                 </div>
-                <h2 className="text-white font-bold break-all whitespace-normal leading-tight max-w-[200px] sm:max-w-[400px] text-sm sm:text-base">{file.name}</h2>
+                <h2 className="text-white font-semibold truncate text-sm sm:text-base" title={file.name}>
+                  {file.name}
+                </h2>
               </div>
-              <div className="flex gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <Button
-                  onClick={handleOpenInDrive}
-                  className="h-10 px-3 rounded-full bg-white/10 hover:bg-white/20 text-white border-none text-xs font-bold gap-1.5"
-                >
-                  <ExternalLink size={14} /> Drive
-                </Button>
-                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => setIsExpanded(false)}
-                  className="h-10 w-10 p-0 rounded-full bg-white/10 hover:bg-white/20 text-white border-none"
+                  className="h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 text-white"
+                  title="Exit Fullscreen"
                 >
-                  <Minimize2 size={20} />
+                  <Minimize2 size={18} />
                 </Button>
                 <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => { setIsExpanded(false); onClose(); }}
-                  className="h-10 w-10 p-0 rounded-full bg-red-500/10 hover:bg-red-500/20 text-red-500 border-none"
+                  className="h-10 w-10 rounded-full bg-red-500/15 hover:bg-red-500/25 text-red-400"
+                  title="Close"
                 >
-                  <X size={20} />
+                  <X size={18} />
                 </Button>
               </div>
             </div>
 
-            <div className="flex-1 w-full bg-[#0F172A]/50 rounded-[2.5rem] overflow-hidden flex items-center justify-center relative max-w-7xl mx-auto border border-white/5 shadow-2xl">
+            <div className="flex-1 min-h-0 w-full bg-slate-950/70 rounded-3xl overflow-hidden flex items-center justify-center relative max-w-7xl mx-auto border border-white/10 shadow-2xl">
               {renderPreviewContent(true)}
-            </div>
-
-            <div className="p-6 flex justify-center gap-4 z-10">
-              <button 
-                onClick={() => {
-                  if (file) {
-                    onDownload(file);
-                    setIsExpanded(false);
-                    onClose();
-                  }
-                }} 
-                className="flex flex-col items-center gap-1 group"
-              >
-                <div className="p-4 bg-white/5 rounded-2xl group-hover:bg-blue-500/20 transition-colors text-white group-hover:text-blue-400">
-                  <Download size={24} />
-                </div>
-                <span className="text-[10px] font-bold text-slate-500 group-hover:text-white uppercase tracking-widest">Download</span>
-              </button>
-              <button onClick={handleOpenInDrive} className="flex flex-col items-center gap-1 group">
-                <div className="p-4 bg-white/5 rounded-2xl group-hover:bg-green-500/20 transition-colors text-white group-hover:text-green-400">
-                  <ExternalLink size={24} />
-                </div>
-                <span className="text-[10px] font-bold text-slate-500 group-hover:text-white uppercase tracking-widest">Drive</span>
-              </button>
-              <button onClick={() => setShowDeleteConfirm(true)} className="flex flex-col items-center gap-1 group">
-                <div className="p-4 bg-white/5 rounded-2xl group-hover:bg-red-500/20 transition-colors text-white group-hover:text-red-400">
-                  <Trash2 size={24} />
-                </div>
-                <span className="text-[10px] font-bold text-slate-500 group-hover:text-white uppercase tracking-widest">Delete</span>
-              </button>
             </div>
           </motion.div>
         )}

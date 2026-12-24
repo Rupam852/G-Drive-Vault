@@ -1,12 +1,14 @@
 import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { 
-  FolderOpen, Eye, Download, Archive, Star, Edit2, 
-  Move, Share2, Info, EyeOff, Check, Trash2, X, 
-  Image, Video, FileText, Music, Smartphone, Folder, 
-  FileQuestion, FileArchive, File as GenericFile
+import {
+  FolderOpen, Eye, Download, Archive, Star, Edit2,
+  Move, Share2, Info, EyeOff, Trash2, X,
+  Image, Video, FileText, Music, Smartphone, Folder,
+  FileQuestion, FileArchive, File as GenericFile, ChevronRight
 } from 'lucide-react';
 import { FileItem } from '@/src/types';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 
 interface FileActionBottomSheetProps {
   file: FileItem | null;
@@ -36,15 +38,47 @@ const iconMap: Record<string, any> = {
 };
 
 const categoryThemeMap: Record<string, { textColor: string; bgColor: string }> = {
-  image: { textColor: 'text-blue-500 dark:text-blue-400', bgColor: 'bg-blue-50 dark:bg-blue-950/50' },
-  video: { textColor: 'text-purple-500 dark:text-purple-400', bgColor: 'bg-purple-50 dark:bg-purple-950/50' },
-  document: { textColor: 'text-amber-500 dark:text-amber-400', bgColor: 'bg-amber-50 dark:bg-amber-950/50' },
-  audio: { textColor: 'text-emerald-500 dark:text-emerald-400', bgColor: 'bg-emerald-50 dark:bg-emerald-950/50' },
-  apk: { textColor: 'text-teal-500 dark:text-teal-400', bgColor: 'bg-teal-50 dark:bg-teal-950/50' },
-  folder: { textColor: 'text-yellow-500 dark:text-yellow-400', bgColor: 'bg-yellow-50 dark:bg-yellow-950/50' },
-  archive: { textColor: 'text-rose-500 dark:text-rose-400', bgColor: 'bg-rose-50 dark:bg-rose-950/50' },
-  other: { textColor: 'text-slate-500 dark:text-slate-400', bgColor: 'bg-slate-100 dark:bg-slate-800' },
+  image: { textColor: 'text-blue-500 dark:text-blue-400', bgColor: 'bg-blue-500/10' },
+  video: { textColor: 'text-purple-500 dark:text-purple-400', bgColor: 'bg-purple-500/10' },
+  document: { textColor: 'text-amber-500 dark:text-amber-400', bgColor: 'bg-amber-500/10' },
+  audio: { textColor: 'text-emerald-500 dark:text-emerald-400', bgColor: 'bg-emerald-500/10' },
+  apk: { textColor: 'text-teal-500 dark:text-teal-400', bgColor: 'bg-teal-500/10' },
+  folder: { textColor: 'text-yellow-500 dark:text-yellow-400', bgColor: 'bg-yellow-500/10' },
+  archive: { textColor: 'text-rose-500 dark:text-rose-400', bgColor: 'bg-rose-500/10' },
+  other: { textColor: 'text-muted-foreground', bgColor: 'bg-muted' },
 };
+
+interface CompactRowProps {
+  icon: React.ReactNode;
+  iconBg: string;
+  label: string;
+  destructive?: boolean;
+  onClick: () => void;
+}
+
+function CompactRow({ icon, iconBg, label, destructive = false, onClick }: CompactRowProps) {
+  return (
+    <Button
+      variant="ghost"
+      onClick={onClick}
+      className={`w-full h-11 flex items-center justify-start gap-3 px-3 rounded-xl text-left group transition-all ${
+        destructive
+          ? 'hover:bg-destructive/10 text-destructive hover:text-destructive'
+          : 'hover:bg-muted/70 text-foreground'
+      }`}
+    >
+      <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${iconBg}`}>
+        {icon}
+      </div>
+      <span className={`font-semibold text-sm flex-1 truncate ${destructive ? 'text-destructive' : 'text-foreground'}`}>
+        {label}
+      </span>
+      {!destructive && (
+        <ChevronRight size={15} className="text-muted-foreground/50 group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
+      )}
+    </Button>
+  );
+}
 
 export default function FileActionBottomSheet({
   file,
@@ -59,7 +93,6 @@ export default function FileActionBottomSheet({
   onDelete,
   onShowInfo,
   onHide,
-  onSelect,
 }: FileActionBottomSheetProps) {
   useEffect(() => {
     if (!isOpen) return;
@@ -83,7 +116,7 @@ export default function FileActionBottomSheet({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center">
+      <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center p-0 sm:p-4">
         {/* Backdrop */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -96,246 +129,143 @@ export default function FileActionBottomSheet({
 
         {/* Modal / Sheet Container */}
         <motion.div
-          initial={{ y: '100%', opacity: 0.8 }}
+          initial={{ y: '100%', opacity: 0.85 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: '100%', opacity: 0 }}
           transition={{ type: 'spring', damping: 32, stiffness: 380 }}
           onClick={(e) => e.stopPropagation()}
-          className="relative z-10 w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-[32px] sm:rounded-3xl shadow-2xl border border-slate-100 dark:border-slate-800 overflow-hidden max-h-[88vh] flex flex-col"
+          className="relative z-10 w-full sm:max-w-sm bg-card/95 backdrop-blur-xl rounded-t-[28px] sm:rounded-3xl shadow-2xl border border-border/80 overflow-hidden flex flex-col"
         >
           {/* Mobile Drag Pill */}
           <div className="pt-3 pb-1 flex justify-center sm:hidden shrink-0">
-            <div className="w-12 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full" />
+            <div className="w-12 h-1.5 bg-muted-foreground/30 rounded-full" />
           </div>
 
-          {/* ── File Header Info Card (matches Android) ── */}
-          <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 shrink-0">
-            <div className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
-              <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${theme.bgColor} ${theme.textColor}`}>
-                <IconComponent size={24} />
+          {/* File Header */}
+          <div className="p-4 border-b border-border/70 shrink-0">
+            <div className="flex items-center gap-3 p-2.5 rounded-2xl bg-muted/60 border border-border/60">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${theme.bgColor} ${theme.textColor}`}>
+                <IconComponent size={20} />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="font-bold text-slate-900 dark:text-white text-sm sm:text-base truncate leading-snug">
-                  {file.name}
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
+                <div className="flex items-center gap-1.5">
+                  <h3 className="font-bold text-foreground text-sm truncate leading-snug">
+                    {file.name}
+                  </h3>
+                  <Badge variant="secondary" className="text-[9px] uppercase tracking-wider shrink-0">
+                    {file.type}
+                  </Badge>
+                </div>
+                <p className="text-[11px] text-muted-foreground font-medium mt-0.5">
                   {isFolder ? 'Folder' : file.size} {file.date ? `• ${file.date}` : ''}
                 </p>
               </div>
-              <button 
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 onClick={onClose}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition-colors shrink-0"
+                className="rounded-full text-muted-foreground hover:text-foreground shrink-0"
                 aria-label="Close action sheet"
               >
-                <X size={18} />
-              </button>
+                <X size={16} />
+              </Button>
+            </div>
+
+            {/* Quick Action Bar (4 primary actions in 1 compact row) */}
+            <div className="grid grid-cols-4 gap-2 mt-3">
+              <Button
+                variant="outline"
+                onClick={() => { onClose(); onOpen(file); }}
+                className="h-auto flex-col gap-1.5 py-2.5 px-2 rounded-2xl bg-muted/40 border-border/60 hover:bg-primary/10 hover:text-primary hover:border-primary/30"
+              >
+                {isFolder ? <FolderOpen size={18} className="text-blue-500" /> : <Eye size={18} className="text-blue-500" />}
+                <span className="text-[11px] font-semibold">{isFolder ? 'Open' : 'Preview'}</span>
+              </Button>
+
+              <Button
+                variant="outline"
+                onClick={() => { onClose(); onDownload(file); }}
+                className="h-auto flex-col gap-1.5 py-2.5 px-2 rounded-2xl bg-muted/40 border-border/60 hover:bg-teal-500/10 hover:text-teal-500 hover:border-teal-500/30"
+              >
+                {isFolder ? <Archive size={18} className="text-amber-500" /> : <Download size={18} className="text-teal-500" />}
+                <span className="text-[11px] font-semibold">{isFolder ? 'ZIP' : 'Save'}</span>
+              </Button>
+
+              {onShare && (
+                <Button
+                  variant="outline"
+                  onClick={() => { onClose(); onShare(file.id); }}
+                  className="h-auto flex-col gap-1.5 py-2.5 px-2 rounded-2xl bg-muted/40 border-border/60 hover:bg-emerald-500/10 hover:text-emerald-500 hover:border-emerald-500/30"
+                >
+                  <Share2 size={18} className="text-emerald-500" />
+                  <span className="text-[11px] font-semibold">Share</span>
+                </Button>
+              )}
+
+              {onStar && (
+                <Button
+                  variant="outline"
+                  onClick={() => { onClose(); onStar(file.id, !file.starred); }}
+                  className={`h-auto flex-col gap-1.5 py-2.5 px-2 rounded-2xl border-border/60 ${
+                    file.starred
+                      ? 'bg-amber-500/10 text-amber-500 border-amber-500/30'
+                      : 'bg-muted/40 hover:bg-amber-500/10 hover:text-amber-500 hover:border-amber-500/30'
+                  }`}
+                >
+                  <Star size={18} className={file.starred ? 'fill-amber-500 text-amber-500' : 'text-amber-500'} />
+                  <span className="text-[11px] font-semibold">{file.starred ? 'Starred' : 'Star'}</span>
+                </Button>
+              )}
             </div>
           </div>
 
-          {/* ── Actions List (Scrollable) ── */}
-          <div className="p-3 sm:p-4 overflow-y-auto space-y-1 overscroll-contain">
-            {/* Open / Preview */}
-            <button
-              onClick={() => { onClose(); onOpen(file); }}
-              className="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors text-left group active:scale-[0.99]"
-            >
-              <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0 group-hover:scale-105 transition-transform">
-                {isFolder ? <FolderOpen size={20} /> : <Eye size={20} />}
-              </div>
-              <div className="flex-1 min-w-0">
-                <span className="font-semibold text-sm text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors block">
-                  {isFolder ? 'Open Folder' : 'Open & Preview'}
-                </span>
-                <p className="text-xs text-slate-400 dark:text-slate-500 truncate mt-0.5">
-                  {isFolder ? 'View folder contents' : 'View file in-app viewer'}
-                </p>
-              </div>
-            </button>
-
-            {/* Download */}
-            <button
-              onClick={() => { onClose(); onDownload(file); }}
-              className="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors text-left group active:scale-[0.99]"
-            >
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform ${
-                isFolder 
-                  ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400' 
-                  : 'bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400'
-              }`}>
-                {isFolder ? <Archive size={20} /> : <Download size={20} />}
-              </div>
-              <div className="flex-1 min-w-0">
-                <span className="font-semibold text-sm text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors block">
-                  {isFolder ? 'Download as ZIP' : 'Download to Device'}
-                </span>
-                <p className="text-xs text-slate-400 dark:text-slate-500 truncate mt-0.5">
-                  {isFolder ? 'Download all files as .zip archive' : 'High-speed edge download'}
-                </p>
-              </div>
-            </button>
-
-            {/* Star / Unstar */}
-            {onStar && (
-              <button
-                onClick={() => { onClose(); onStar(file.id, !file.starred); }}
-                className="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors text-left group active:scale-[0.99]"
-              >
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform ${
-                  file.starred 
-                    ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-500' 
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500'
-                }`}>
-                  <Star size={20} className={file.starred ? 'fill-amber-500 text-amber-500' : ''} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <span className="font-semibold text-sm text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors block">
-                    {file.starred ? 'Remove from Starred' : 'Add to Starred'}
-                  </span>
-                  <p className="text-xs text-slate-400 dark:text-slate-500 truncate mt-0.5">
-                    {file.starred ? 'Remove favorite star' : 'Add to favorites for quick access'}
-                  </p>
-                </div>
-              </button>
-            )}
-
-            {/* Rename */}
-            <button
+          {/* Secondary Actions List (Clean & Compact) */}
+          <div className="p-2.5 space-y-0.5 overflow-y-auto overscroll-contain">
+            <CompactRow
+              icon={<Edit2 size={16} />}
+              iconBg="bg-indigo-500/10 text-indigo-500"
+              label="Rename"
               onClick={() => { onClose(); onRename(file); }}
-              className="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors text-left group active:scale-[0.99]"
-            >
-              <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0 group-hover:scale-105 transition-transform">
-                <Edit2 size={20} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <span className="font-semibold text-sm text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors block">
-                  Rename
-                </span>
-                <p className="text-xs text-slate-400 dark:text-slate-500 truncate mt-0.5">
-                  Change file or folder name
-                </p>
-              </div>
-            </button>
+            />
 
-            {/* Move */}
             {onMove && (
-              <button
+              <CompactRow
+                icon={<Move size={16} />}
+                iconBg="bg-orange-500/10 text-orange-500"
+                label="Move to Folder"
                 onClick={() => { onClose(); onMove(file); }}
-                className="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors text-left group active:scale-[0.99]"
-              >
-                <div className="w-10 h-10 rounded-xl bg-orange-50 dark:bg-orange-950/60 flex items-center justify-center text-orange-600 dark:text-orange-400 shrink-0 group-hover:scale-105 transition-transform">
-                  <Move size={20} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <span className="font-semibold text-sm text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors block">
-                    Move
-                  </span>
-                  <p className="text-xs text-slate-400 dark:text-slate-500 truncate mt-0.5">
-                    Change folder location
-                  </p>
-                </div>
-              </button>
+              />
             )}
 
-            {/* Share */}
-            {onShare && (
-              <button
-                onClick={() => { onClose(); onShare(file.id); }}
-                className="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors text-left group active:scale-[0.99]"
-              >
-                <div className="w-10 h-10 rounded-xl bg-green-50 dark:bg-green-950/60 flex items-center justify-center text-green-600 dark:text-green-400 shrink-0 group-hover:scale-105 transition-transform">
-                  <Share2 size={20} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <span className="font-semibold text-sm text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors block">
-                    Share
-                  </span>
-                  <p className="text-xs text-slate-400 dark:text-slate-500 truncate mt-0.5">
-                    Copy view link or manage permissions
-                  </p>
-                </div>
-              </button>
-            )}
-
-            {/* Select (for bulk actions) */}
-            {onSelect && (
-              <button
-                onClick={() => { onClose(); onSelect(file); }}
-                className="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors text-left group active:scale-[0.99]"
-              >
-                <div className="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-950/60 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0 group-hover:scale-105 transition-transform">
-                  <Check size={20} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <span className="font-semibold text-sm text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors block">
-                    Select Item
-                  </span>
-                  <p className="text-xs text-slate-400 dark:text-slate-500 truncate mt-0.5">
-                    Enable multi-select mode for batch actions
-                  </p>
-                </div>
-              </button>
-            )}
-
-            {/* Details & Info */}
             {onShowInfo && (
-              <button
+              <CompactRow
+                icon={<Info size={16} />}
+                iconBg="bg-amber-500/10 text-amber-500"
+                label="Details & Info"
                 onClick={() => { onClose(); onShowInfo(file); }}
-                className="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors text-left group active:scale-[0.99]"
-              >
-                <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0 group-hover:scale-105 transition-transform">
-                  <Info size={20} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <span className="font-semibold text-sm text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors block">
-                    Details & Info
-                  </span>
-                  <p className="text-xs text-slate-400 dark:text-slate-500 truncate mt-0.5">
-                    View full file properties, dimensions & dates
-                  </p>
-                </div>
-              </button>
+              />
             )}
 
-            {/* Hide / Unhide */}
             {onHide && (
-              <button
+              <CompactRow
+                icon={<EyeOff size={16} />}
+                iconBg="bg-muted text-muted-foreground"
+                label={file.isHidden ? 'Unhide from Vault' : 'Hide from Explorer'}
                 onClick={() => { onClose(); onHide(file.id); }}
-                className="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors text-left group active:scale-[0.99]"
-              >
-                <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 shrink-0 group-hover:scale-105 transition-transform">
-                  <EyeOff size={20} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <span className="font-semibold text-sm text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors block">
-                    {file.isHidden ? 'Unhide' : 'Hide'}
-                  </span>
-                  <p className="text-xs text-slate-400 dark:text-slate-500 truncate mt-0.5">
-                    Toggle visibility in standard explorer views
-                  </p>
-                </div>
-              </button>
+              />
             )}
 
-            <div className="h-px bg-slate-100 dark:bg-slate-800/80 my-2" />
-
-            {/* Delete / Trash */}
             {onDelete && (
-              <button
-                onClick={() => { onClose(); onDelete(file.id); }}
-                className="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl hover:bg-red-50/80 dark:hover:bg-red-950/40 transition-colors text-left group active:scale-[0.99]"
-              >
-                <div className="w-10 h-10 rounded-xl bg-red-100 dark:bg-red-950/60 flex items-center justify-center text-red-600 dark:text-red-400 shrink-0 group-hover:scale-105 transition-transform">
-                  <Trash2 size={20} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <span className="font-semibold text-sm text-red-600 dark:text-red-400 block">
-                    Delete
-                  </span>
-                  <p className="text-xs text-red-400/80 dark:text-red-400/60 truncate mt-0.5">
-                    Move item to trash
-                  </p>
-                </div>
-              </button>
+              <>
+                <div className="h-px bg-border/70 my-1.5 mx-2" />
+                <CompactRow
+                  icon={<Trash2 size={16} />}
+                  iconBg="bg-destructive/15 text-destructive"
+                  label="Move to Trash"
+                  destructive
+                  onClick={() => { onClose(); onDelete(file.id); }}
+                />
+              </>
             )}
           </div>
         </motion.div>

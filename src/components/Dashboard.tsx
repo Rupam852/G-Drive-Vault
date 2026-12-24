@@ -1,6 +1,8 @@
 import { Progress } from '@/components/ui/progress';
 import { Card, CardContent } from '@/components/ui/card';
-import { Image, FileText, Video, Music, MoreHorizontal, Plus, Folder, Archive, RefreshCw, Camera, ExternalLink, Edit2, Share2, Trash2, Star, EyeOff, Move, Download, Cloud, Package, ChevronRight, Info, X, Smartphone, FileArchive, FileQuestion, File, Check, Loader2, ArrowUpDown, Clock } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Image, FileText, Video, Music, MoreHorizontal, Plus, Folder, Archive, RefreshCw, Camera, ExternalLink, Edit2, Share2, Trash2, Star, EyeOff, Move, Download, Cloud, Package, ChevronRight, Info, X, Smartphone, FileArchive, FileQuestion, File, Check, Loader2, ArrowUpDown, Clock, HardDrive } from 'lucide-react';
 
 import { StorageStats, FileItem } from '@/src/types';
 import { motion, AnimatePresence } from 'motion/react';
@@ -116,6 +118,29 @@ export default function Dashboard({ user, tokens, files, recentFiles, storageInf
       }
     }
   };
+
+  const storageSegments = React.useMemo(() => {
+    const defs = [
+      { key: 'image', label: 'Images', color: 'bg-blue-600', dot: 'bg-blue-600' },
+      { key: 'video', label: 'Videos', color: 'bg-indigo-500', dot: 'bg-indigo-500' },
+      { key: 'document', label: 'Docs', color: 'bg-sky-400', dot: 'bg-sky-400' },
+      { key: 'audio', label: 'Audio', color: 'bg-cyan-400', dot: 'bg-cyan-400' },
+      { key: 'apk', label: 'APKs', color: 'bg-teal-400', dot: 'bg-teal-400' },
+      { key: 'archive', label: 'Archives', color: 'bg-violet-500', dot: 'bg-violet-500' },
+      { key: 'other', label: 'Other', color: 'bg-slate-400/80', dot: 'bg-slate-400' },
+    ];
+    const items = defs.map((d) => {
+      const bytes = storageBreakdown?.[d.key]?.size ?? files.filter((f) => f.type === d.key).reduce((acc, f) => acc + f.sizeBytes, 0);
+      return { ...d, bytes };
+    }).filter((d) => d.bytes > 0);
+
+    const totalBytes = items.reduce((acc, i) => acc + i.bytes, 0);
+    return items.map((i) => ({
+      ...i,
+      pct: totalBytes > 0 ? Math.max(2, (i.bytes / totalBytes) * 100) : 0,
+      formatted: formatBytes(i.bytes),
+    }));
+  }, [storageBreakdown, files]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFiles = e.target.files;
@@ -655,15 +680,15 @@ export default function Dashboard({ user, tokens, files, recentFiles, storageInf
     other: FileQuestion,
   };
 
-  const categoryThemeMap: Record<string, { textColor: string; countBadge: string }> = {
-    image: { textColor: 'text-blue-500 dark:text-blue-400', countBadge: 'bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-300' },
-    video: { textColor: 'text-purple-500 dark:text-purple-400', countBadge: 'bg-purple-50 text-purple-600 dark:bg-purple-950/60 dark:text-purple-300' },
-    document: { textColor: 'text-amber-500 dark:text-amber-400', countBadge: 'bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300' },
-    audio: { textColor: 'text-emerald-500 dark:text-emerald-400', countBadge: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300' },
-    apk: { textColor: 'text-teal-500 dark:text-teal-400', countBadge: 'bg-teal-50 text-teal-600 dark:bg-teal-950/60 dark:text-teal-300' },
-    folder: { textColor: 'text-amber-500 dark:text-amber-400', countBadge: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300' },
-    archive: { textColor: 'text-rose-500 dark:text-rose-400', countBadge: 'bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-300' },
-    other: { textColor: 'text-slate-500 dark:text-slate-400', countBadge: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' },
+  const categoryThemeMap: Record<string, { textColor: string; bgColor: string; countBadge: string }> = {
+    image: { textColor: 'text-blue-500 dark:text-blue-400', bgColor: 'bg-blue-500/10', countBadge: 'bg-blue-500/10 text-blue-600 dark:text-blue-300' },
+    video: { textColor: 'text-purple-500 dark:text-purple-400', bgColor: 'bg-purple-500/10', countBadge: 'bg-purple-500/10 text-purple-600 dark:text-purple-300' },
+    document: { textColor: 'text-amber-500 dark:text-amber-400', bgColor: 'bg-amber-500/10', countBadge: 'bg-amber-500/10 text-amber-600 dark:text-amber-300' },
+    audio: { textColor: 'text-emerald-500 dark:text-emerald-400', bgColor: 'bg-emerald-500/10', countBadge: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300' },
+    apk: { textColor: 'text-teal-500 dark:text-teal-400', bgColor: 'bg-teal-500/10', countBadge: 'bg-teal-500/10 text-teal-600 dark:text-teal-300' },
+    folder: { textColor: 'text-amber-500 dark:text-amber-400', bgColor: 'bg-amber-500/10', countBadge: 'bg-amber-500/10 text-amber-700 dark:text-amber-300' },
+    archive: { textColor: 'text-rose-500 dark:text-rose-400', bgColor: 'bg-rose-500/10', countBadge: 'bg-rose-500/10 text-rose-600 dark:text-rose-300' },
+    other: { textColor: 'text-muted-foreground', bgColor: 'bg-muted', countBadge: 'bg-muted text-muted-foreground' },
   };
 
   return (
@@ -680,66 +705,126 @@ export default function Dashboard({ user, tokens, files, recentFiles, storageInf
         </div>
 
         {/* ── Actions: Live Transfers Manager + Live Drive Sync (matches Android HomeScreen) ── */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           {/* Live Transfers Manager Button */}
-          <button
+          <Button
+            variant="outline"
+            size="icon"
             onClick={onTransfersClick}
-            className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600 transition-all shadow-xs active:scale-95 cursor-pointer shrink-0"
+            className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl border-border/80 bg-card/80 hover:bg-muted hover:text-primary shadow-xs"
             title="Transfers & History"
           >
-            <ArrowUpDown size={17} className={activeTransfersCount > 0 ? "text-blue-600 dark:text-blue-400 animate-pulse" : "text-slate-600 dark:text-slate-300"} />
+            <ArrowUpDown size={17} className={activeTransfersCount > 0 ? "text-primary animate-pulse" : "text-muted-foreground"} />
             {activeTransfersCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-blue-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-md shadow-blue-500/30">
+              <Badge className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 text-[10px] font-bold rounded-full flex items-center justify-center shadow-md shadow-blue-500/30">
                 {activeTransfersCount > 9 ? '9+' : activeTransfersCount}
-              </span>
+              </Badge>
             )}
-          </button>
+          </Button>
 
-          <button
+          <Button
+            variant="outline"
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all border shadow-sm ${
+            className={`h-9 sm:h-10 px-3.5 rounded-xl text-xs sm:text-sm font-semibold shadow-xs ${
               isRefreshing
-                ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800/50'
-                : 'bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700/60 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600 active:scale-95'
+                ? 'bg-primary/10 text-primary border-primary/30'
+                : 'bg-card/80 border-border/80 hover:bg-muted hover:text-primary'
             }`}
             title="Sync Drive"
           >
-            <RefreshCw size={15} className={isRefreshing ? 'animate-spin text-blue-600' : 'text-slate-500 dark:text-slate-400'} />
+            <RefreshCw size={15} className={isRefreshing ? 'animate-spin text-primary' : 'text-muted-foreground'} />
             <span className="hidden sm:inline">{isRefreshing ? 'Syncing...' : 'Sync Drive'}</span>
-          </button>
+          </Button>
+
+          <Button
+            onClick={() => setIsFabExpanded(prev => !prev)}
+            className="hidden md:inline-flex h-10 px-4 !rounded-xl text-sm font-semibold gap-1.5 shadow-sm"
+            title="Create or Upload"
+          >
+            <Plus size={17} />
+            <span>New</span>
+          </Button>
         </div>
       </header>
 
       <Card 
         onClick={() => setShowStorageDetails(true)}
-        className="bg-white dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 shadow-sm hover:shadow-md hover:border-slate-300 dark:hover:border-slate-600 cursor-pointer transition-all duration-200 group"
+        className="relative bg-card bg-gradient-to-br from-primary/[0.04] via-transparent to-transparent border-border/80 shadow-sm hover:shadow-md hover:border-primary/30 cursor-pointer transition-colors duration-150 group rounded-2xl overflow-hidden"
       >
-        <CardContent className="p-6 space-y-4">
-          <div className="flex justify-between items-end">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Storage Used</p>
-                <ChevronRight size={14} className="text-slate-400 group-hover:translate-x-1 transition-transform" />
-                {isRefreshing ? (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-[10px] font-semibold border border-blue-200 dark:border-blue-800/50 animate-pulse">
-                    <RefreshCw size={10} className="animate-spin" />
-                    Syncing Drive...
-                  </span>
+        <CardContent className="relative p-6 space-y-4">
+          <div className="flex justify-between items-start sm:items-end gap-4">
+            <div className="flex items-start gap-3.5">
+              <div className="w-11 h-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0 mt-0.5">
+                <HardDrive size={20} />
+              </div>
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <p className="text-sm font-medium text-muted-foreground">Storage Used</p>
+                  <ChevronRight size={14} className="text-muted-foreground group-hover:translate-x-1 transition-transform" />
+                  {isRefreshing ? (
+                    <Badge variant="secondary" className="gap-1.5 bg-primary/10 text-primary border-primary/20 text-[10px] font-semibold animate-pulse">
+                      <RefreshCw size={10} className="animate-spin" />
+                      Syncing Drive...
+                    </Badge>
+                  ) : (
+                    <Badge variant="secondary" className="gap-1.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 text-[10px] font-semibold">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                      Synced
+                    </Badge>
+                  )}
+                </div>
+                {!storageInfo && currentSyncState === 'syncing' ? (
+                  <Skeleton className="h-8 w-44 mt-1" />
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 text-[10px] font-medium">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                    Synced
-                  </span>
+                  <p className="text-3xl font-bold tracking-tight text-foreground tabular-nums">
+                    {formatBytes(stats.used)}{' '}
+                    <span className="text-sm font-normal text-muted-foreground">/ {formatBytes(stats.total, 0)}</span>
+                  </p>
                 )}
               </div>
-              <p className="text-3xl font-bold text-slate-900 dark:text-white">{formatBytes(stats.used)} <span className="text-sm font-normal text-slate-400">/ {formatBytes(stats.total, 0)}</span></p>
             </div>
-            <div className="flex flex-col items-end gap-2">
-              <p className="text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-2 py-1 rounded-full">{((stats.used / stats.total) * 100).toFixed(1)}% Full</p>
+            <div className="flex flex-col items-end gap-1.5 shrink-0">
+              <Badge variant="secondary" className="text-xs font-bold text-primary bg-primary/10 border-primary/20 px-2.5 py-0.5 rounded-full tabular-nums">
+                {stats.total > 0 ? ((stats.used / stats.total) * 100).toFixed(1) : '0.0'}% Full
+              </Badge>
+              <span className="text-[11px] text-muted-foreground font-medium tabular-nums">
+                {formatBytes(Math.max(0, stats.total - stats.used), 2)} free
+              </span>
             </div>
           </div>
-          <Progress value={(stats.used / stats.total) * 100} className="h-2 bg-slate-200 dark:bg-slate-700" />
+
+          <div className="space-y-2.5">
+            <div className="h-3 w-full rounded-full bg-muted/90 ring-1 ring-border/50 p-0.5 flex items-center gap-0.5 overflow-hidden">
+              {storageSegments.length > 0 ? (
+                storageSegments.map((seg) => (
+                  <div
+                    key={seg.key}
+                    style={{ width: `${seg.pct}%` }}
+                    title={`${seg.label}: ${seg.formatted}`}
+                    className={`h-full ${seg.color} first:rounded-l-full last:rounded-r-full transition-all duration-500`}
+                  />
+                ))
+              ) : (
+                <div
+                  style={{ width: stats.used > 0 ? '4%' : '0%' }}
+                  className="h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-500 transition-all duration-500"
+                />
+              )}
+            </div>
+
+            {storageSegments.length > 0 && (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-muted-foreground font-medium">
+                {storageSegments.slice(0, 5).map((seg) => (
+                  <span key={seg.key} className="inline-flex items-center gap-1.5">
+                    <span className={`w-2 h-2 rounded-full ${seg.dot}`} />
+                    <span className="text-foreground/80 font-semibold">{seg.label}</span>
+                    <span className="tabular-nums">{seg.formatted}</span>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
         </CardContent>
       </Card>
 
@@ -813,71 +898,79 @@ export default function Dashboard({ user, tokens, files, recentFiles, storageInf
               whileHover={{ y: -3 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => onCategoryClick ? onCategoryClick(cat.type) : setActiveTab('files')}
-              className="group cursor-pointer p-4 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700/60 shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-lg dark:hover:shadow-slate-900/40 hover:border-slate-200 dark:hover:border-slate-600 transition-all duration-200 flex flex-col justify-between min-h-[114px]"
             >
-              {/* Header: Clean floating icon (No inner box) + smooth Syncing -> Synced -> Count animated badge */}
-              <div className="flex items-start justify-between">
-                <div className="transition-transform duration-200 group-hover:scale-110 origin-left">
-                  <Icon size={28} className={`${theme.textColor} transition-colors`} />
-                </div>
-                
-                {/* Modern Pill Badge for Count / Syncing / Synced */}
-                <AnimatePresence mode="wait">
-                  {currentSyncState === 'syncing' ? (
-                    <motion.div
-                      key="syncing"
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.8 }}
-                      transition={{ duration: 0.18 }}
-                      className={`inline-flex items-center gap-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full ${theme.countBadge}`}
-                    >
-                      <Loader2 size={10} className="animate-spin shrink-0" />
-                      <span>Syncing</span>
-                    </motion.div>
-                  ) : currentSyncState === 'synced' ? (
-                    <motion.div
-                      key="synced"
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.8 }}
-                      transition={{ duration: 0.18 }}
-                      className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400"
-                    >
-                      <Check size={11} strokeWidth={2.5} className="shrink-0" />
-                      <span>Synced</span>
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      key="count"
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.8 }}
-                      transition={{ duration: 0.18 }}
-                      className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${theme.countBadge}`}
-                    >
-                      {cat.count}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
+              <Card className="group cursor-pointer rounded-2xl bg-card/95 border-border/80 shadow-xs hover:shadow-md hover:border-primary/30 transition-all duration-200 h-full">
+                <CardContent className="p-4 flex flex-col justify-between min-h-[118px]">
+                  <div className="flex items-start justify-between">
+                    <div className={`w-11 h-11 rounded-2xl ${theme.bgColor} flex items-center justify-center transition-transform duration-200 group-hover:scale-105`}>
+                      <Icon size={22} className={theme.textColor} />
+                    </div>
+                    
+                    {/* Modern Pill Badge for Count / Syncing / Synced */}
+                    <AnimatePresence mode="wait">
+                      {currentSyncState === 'syncing' ? (
+                        <motion.div
+                          key="syncing"
+                          initial={{ opacity: 0, scale: 0.8 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.8 }}
+                          transition={{ duration: 0.18 }}
+                        >
+                          <Badge variant="secondary" className={`gap-1 text-[10px] font-semibold ${theme.countBadge}`}>
+                            <Loader2 size={10} className="animate-spin shrink-0" />
+                            <span>Syncing</span>
+                          </Badge>
+                        </motion.div>
+                      ) : currentSyncState === 'synced' ? (
+                        <motion.div
+                          key="synced"
+                          initial={{ opacity: 0, scale: 0.8 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.8 }}
+                          transition={{ duration: 0.18 }}
+                        >
+                          <Badge variant="secondary" className="gap-1 text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                            <Check size={11} strokeWidth={2.5} className="shrink-0" />
+                            <span>Synced</span>
+                          </Badge>
+                        </motion.div>
+                      ) : (
+                        <motion.div
+                          key="count"
+                          initial={{ opacity: 0, scale: 0.8 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.8 }}
+                          transition={{ duration: 0.18 }}
+                        >
+                          <Badge variant="secondary" className={`text-[11px] font-semibold tabular-nums ${theme.countBadge}`}>
+                            {cat.count.toLocaleString()}
+                          </Badge>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
 
-              {/* Category Info */}
-              <div className="mt-3">
-                <h3 className="font-semibold text-sm text-slate-800 dark:text-slate-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                  {cat.name}
-                </h3>
-                <p className="text-[11px] text-slate-400 dark:text-slate-500 font-medium mt-0.5">
-                  {currentSyncState === 'syncing' && (!storageBreakdown || cat.size === '0 B') ? (
-                    <span className="inline-flex items-center gap-1 text-slate-400 dark:text-slate-500 animate-pulse">
-                      <span className="w-1 h-1 rounded-full bg-blue-500 animate-ping inline-block" />
-                      Syncing...
-                    </span>
-                  ) : (
-                    cat.size === '--' ? 'Directories' : cat.size
-                  )}
-                </p>
-              </div>
+                  {/* Category Info */}
+                  <div className="mt-3.5 flex items-end justify-between gap-2">
+                    <div className="min-w-0">
+                      <h3 className="font-semibold text-sm text-foreground group-hover:text-primary transition-colors truncate">
+                        {cat.name}
+                      </h3>
+                      <p className="text-[11px] text-muted-foreground font-medium mt-0.5 tabular-nums">
+                        {currentSyncState === 'syncing' && (!storageBreakdown || cat.size === '0 B') ? (
+                          <span className="inline-flex items-center gap-1 animate-pulse">
+                            <span className="w-1 h-1 rounded-full bg-primary animate-ping inline-block" />
+                            Syncing...
+                          </span>
+                        ) : (
+                          cat.size === '--' ? 'Directories' : cat.size
+                        )}
+                      </p>
+                    </div>
+                    <ChevronRight size={15} className="text-muted-foreground/40 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-primary transition-all shrink-0 mb-0.5" />
+                  </div>
+                </CardContent>
+              </Card>
             </motion.div>
           );
         })}
@@ -885,59 +978,84 @@ export default function Dashboard({ user, tokens, files, recentFiles, storageInf
 
       <section className="space-y-4">
         <div className="flex justify-between items-center">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">Recent Files</h2>
-          <button 
-            onClick={() => setActiveTab('files')} 
-            className="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer active:scale-95 transition-all"
+          <h2 className="text-lg font-bold text-foreground tracking-tight">Recent Files</h2>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setActiveTab('files')}
+            className="text-sm font-semibold text-primary hover:text-primary hover:bg-primary/10 rounded-xl"
           >
             View All
-          </button>
+            <ChevronRight size={15} />
+          </Button>
         </div>
         {(() => {
-          const displayRecentFiles = (recentFiles && recentFiles.length > 0)
+          const baseRecent = (recentFiles && recentFiles.length > 0)
             ? recentFiles
             : files.filter(f => f.type !== 'folder');
+          const displayRecentFiles = [...baseRecent].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
           return displayRecentFiles.length === 0 ? (
-            <div className="py-7 px-4 rounded-2xl bg-white dark:bg-slate-800/40 border border-dashed border-slate-200 dark:border-slate-800 text-center flex flex-col items-center justify-center">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/20 text-blue-500 flex items-center justify-center mb-2">
+            currentSyncState === 'syncing' ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+                {Array.from({ length: 6 }).map((_, idx) => (
+                  <Card key={idx} className="rounded-2xl bg-card/80 border-border/70">
+                    <CardContent className="flex items-center gap-3.5 p-3.5">
+                      <Skeleton className="w-9 h-9 rounded-xl shrink-0" />
+                      <div className="flex-1 space-y-2 min-w-0">
+                        <Skeleton className="h-3.5 w-3/4" />
+                        <Skeleton className="h-2.5 w-1/2" />
+                      </div>
+                      <Skeleton className="w-7 h-7 rounded-lg shrink-0" />
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+            <Card className="py-7 px-4 rounded-2xl bg-card/60 border-dashed border-border text-center flex flex-col items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-2">
                 <Clock size={20} />
               </div>
-              <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">No recent files found</p>
-              <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Files you upload or open will appear here</p>
-            </div>
+              <p className="text-sm font-semibold text-foreground">No recent files found</p>
+              <p className="text-xs text-muted-foreground mt-0.5">Files you upload or open will appear here</p>
+            </Card>
+            )
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
               {displayRecentFiles.slice(0, 6).map((file, idx) => {
                 const Icon = iconMap[file.type] || FileText;
                 const theme = categoryThemeMap[file.type] || categoryThemeMap.other;
                 return (
-                  <div 
-                    key={idx} 
+                  <Card
+                    key={idx}
                     onClick={() => handleOpenFile(file)}
-                    className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700/60 hover:shadow-md hover:border-slate-200 dark:hover:border-slate-600 transition-all cursor-pointer group"
+                    className="rounded-2xl bg-card/90 border-border/70 hover:shadow-md hover:border-primary/30 transition-all cursor-pointer group"
                   >
-                    <div className="shrink-0 transition-transform duration-200 group-hover:scale-110">
-                      <Icon size={26} className={theme.textColor} />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-semibold text-sm text-slate-800 dark:text-slate-200 truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                        {file.name}
-                      </h4>
-                      <p className="text-[11px] text-slate-400 dark:text-slate-500 font-medium">
-                        {file.size} {file.date ? `• ${file.date}` : ''}
-                      </p>
-                    </div>
-                    <button 
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        setActionMenuFile(file);
-                      }}
-                      className="text-slate-300 dark:text-slate-600 hover:text-blue-500 transition-colors p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/50"
-                    >
-                      <MoreHorizontal size={18} />
-                    </button>
-                  </div>
+                    <CardContent className="flex items-center gap-3.5 p-3.5">
+                      <div className="shrink-0 transition-transform duration-200 group-hover:scale-110">
+                        <Icon size={26} className={theme.textColor} />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-semibold text-sm text-foreground truncate group-hover:text-primary transition-colors">
+                          {file.name}
+                        </h4>
+                        <p className="text-[11px] text-muted-foreground font-medium">
+                          {file.size} {file.date ? `• ${file.date}` : ''}
+                        </p>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setActionMenuFile(file);
+                        }}
+                        className="text-muted-foreground/60 hover:text-primary rounded-lg"
+                      >
+                        <MoreHorizontal size={18} />
+                      </Button>
+                    </CardContent>
+                  </Card>
                 );
               })}
             </div>
@@ -964,7 +1082,7 @@ export default function Dashboard({ user, tokens, files, recentFiles, storageInf
         )}
       </AnimatePresence>
 
-      <div className="fixed bottom-24 right-4 md:bottom-10 md:right-10 z-50 flex flex-col items-end gap-3">
+      <div className="fixed bottom-24 right-5 md:top-24 md:bottom-auto md:right-10 z-50 flex flex-col items-end gap-3">
         {/* Expanded Speed Dial Action Items */}
         <AnimatePresence>
           {isFabExpanded && (
@@ -1063,11 +1181,11 @@ export default function Dashboard({ user, tokens, files, recentFiles, storageInf
           )}
         </AnimatePresence>
 
-        {/* Primary FAB Button (rotates + to ×) */}
+        {/* Primary FAB Button (Mobile only — Desktop uses top-right "+ New" button) */}
         <motion.button
           whileTap={{ scale: 0.92 }}
           onClick={() => setIsFabExpanded(prev => !prev)}
-          className={`w-14 h-14 rounded-2xl flex items-center justify-center text-white shadow-2xl transition-all duration-300 ${
+          className={`md:hidden w-14 h-14 rounded-2xl flex items-center justify-center text-white shadow-2xl transition-all duration-300 ${
             isFabExpanded 
               ? 'bg-slate-800 dark:bg-slate-700 shadow-slate-900/40 ring-4 ring-white/20' 
               : 'bg-blue-600 shadow-blue-500/40 hover:bg-blue-700'
@@ -1086,63 +1204,73 @@ export default function Dashboard({ user, tokens, files, recentFiles, storageInf
 
       {/* New Folder Dialog */}
       <Dialog open={isNewFolderOpen} onOpenChange={setIsNewFolderOpen}>
-        <DialogContent className="sm:max-w-md bg-white dark:bg-slate-900 border-none rounded-3xl">
+        <DialogContent className="sm:max-w-md bg-card/95 backdrop-blur-xl border border-border/80 rounded-3xl p-6 shadow-2xl">
           <DialogHeader className="pb-2">
-            <DialogTitle className="text-lg font-bold dark:text-white">Create New Folder</DialogTitle>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+                <Folder size={18} />
+              </div>
+              <DialogTitle className="text-lg font-bold text-foreground">Create New Folder</DialogTitle>
+            </div>
           </DialogHeader>
           <div className="py-3">
             <Input 
               placeholder="Folder name" 
               value={newFolderName}
               onChange={(e) => setNewFolderName(e.target.value)}
-              className="h-12 bg-slate-50 dark:bg-slate-800 border-2 border-blue-500 rounded-xl text-sm focus-visible:ring-0"
+              className="h-11 bg-muted/60 border-border focus-visible:border-primary rounded-xl text-sm"
               autoFocus
               onKeyDown={(e) => e.key === 'Enter' && handleCreateFolder()}
             />
           </div>
-          <div className="flex flex-col gap-2">
-            <Button
-              onClick={handleCreateFolder}
-              className="w-full h-12 rounded-xl bg-blue-600 hover:bg-blue-700 text-base font-semibold"
-            >Create</Button>
+          <DialogFooter className="gap-2 sm:gap-2">
             <Button
               variant="ghost"
               onClick={() => setIsNewFolderOpen(false)}
-              className="w-full h-11 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="rounded-xl flex-1 sm:flex-initial"
             >Cancel</Button>
-          </div>
+            <Button
+              onClick={handleCreateFolder}
+              className="rounded-xl flex-1 sm:flex-initial font-semibold"
+            >Create</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* Rename Dialog */}
       <Dialog open={isRenameOpen} onOpenChange={setIsRenameOpen}>
-        <DialogContent className="sm:max-w-sm bg-white dark:bg-slate-900 border-none rounded-3xl px-6 pb-6">
+        <DialogContent className="sm:max-w-md bg-card/95 backdrop-blur-xl border border-border/80 rounded-3xl p-6 shadow-2xl">
           <DialogHeader className="pb-2">
-            <DialogTitle className="text-lg font-bold dark:text-white">
-              Rename {renameFile?.type === 'folder' ? 'Folder' : 'File'}
-            </DialogTitle>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-500 shrink-0">
+                <Edit2 size={18} />
+              </div>
+              <DialogTitle className="text-lg font-bold text-foreground">
+                Rename {renameFile?.type === 'folder' ? 'Folder' : 'File'}
+              </DialogTitle>
+            </div>
           </DialogHeader>
           <div className="py-3">
             <Input
               placeholder="New name"
               value={renameValue}
               onChange={(e) => setRenameValue(e.target.value)}
-              className="h-12 bg-slate-50 dark:bg-slate-800 border-2 border-blue-500 rounded-xl text-sm focus-visible:ring-0"
+              className="h-11 bg-muted/60 border-border focus-visible:border-primary rounded-xl text-sm"
               autoFocus
               onKeyDown={(e) => e.key === 'Enter' && handleRename()}
             />
           </div>
-          <div className="flex flex-col gap-2">
-            <Button
-              onClick={handleRename}
-              className="w-full h-12 rounded-xl bg-blue-600 hover:bg-blue-700 text-base font-semibold"
-            >Rename</Button>
+          <DialogFooter className="gap-2 sm:gap-2">
             <Button
               variant="ghost"
               onClick={() => setIsRenameOpen(false)}
-              className="w-full h-11 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="rounded-xl flex-1 sm:flex-initial"
             >Cancel</Button>
-          </div>
+            <Button
+              onClick={handleRename}
+              className="rounded-xl flex-1 sm:flex-initial font-semibold"
+            >Rename</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 

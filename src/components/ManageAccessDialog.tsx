@@ -1,8 +1,9 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useState, useEffect } from 'react';
 import { FileItem } from '../types';
-import { X, Users, Loader2, UserMinus, Shield, Globe, Lock, ShieldCheck, Link, UserCheck } from 'lucide-react';
+import { X, Users, Loader2, UserMinus, Shield, Globe, Lock, ShieldCheck, Link, UserCheck, ChevronDown, Check } from 'lucide-react';
 import { toast } from 'sonner';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
@@ -170,30 +171,32 @@ export default function ManageAccessDialog({ isOpen, onClose, file, tokens, user
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="w-[94vw] sm:max-w-md bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/50 dark:border-slate-800/50 rounded-3xl p-6 overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200 [&>button.absolute]:hidden">
+      <DialogContent className="w-[94vw] sm:max-w-md bg-card/95 backdrop-blur-xl border border-border/80 rounded-3xl p-6 overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200 [&>button.absolute]:hidden">
         
         {/* Custom Header (Screen 2 close triggers onClose which goes back to Screen 1) */}
-        <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800/60 w-full">
+        <div className="flex items-center justify-between gap-3 pb-4 border-b border-border/70 w-full min-w-0">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
               <ShieldCheck size={18} />
             </div>
-            <DialogTitle className="text-lg font-bold text-slate-800 dark:text-white truncate">
+            <DialogTitle className="text-base sm:text-lg font-bold text-foreground truncate min-w-0 flex-1">
               Manage access
             </DialogTitle>
           </div>
           
-          <button
+          <Button
+            variant="ghost"
+            size="icon-sm"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-800/60 flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-all active:scale-90 shrink-0"
+            className="rounded-full text-muted-foreground hover:text-foreground shrink-0"
             aria-label="Back to share"
           >
             <X size={16} />
-          </button>
+          </Button>
         </div>
 
         {/* Content */}
-        <div className="mt-5 space-y-6">
+        <div className="mt-5 space-y-6 min-w-0 w-full">
           
           {/* People with Access Section */}
           <div className="space-y-3">
@@ -253,15 +256,34 @@ export default function ManageAccessDialog({ isOpen, onClose, file, tokens, user
                         {updatingId === perm.id ? (
                           <Loader2 size={14} className="animate-spin text-blue-500" />
                         ) : (
-                          <select
-                            value={perm.role === 'writer' ? 'writer' : 'reader'}
-                            onChange={(e) => handleRoleChange(perm.id, perm.role, e.target.value)}
-                            className="text-[11px] font-bold text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-850 px-2 py-1 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer focus:outline-none"
-                          >
-                            <option value="reader">Viewer</option>
-                            <option value="writer">Editor</option>
-                            <option value="remove">Remove</option>
-                          </select>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger className="inline-flex items-center gap-1.5 text-[11px] font-bold text-foreground bg-card px-2.5 py-1.5 rounded-xl border border-border hover:bg-muted cursor-pointer transition-colors">
+                              <span>{perm.role === 'writer' ? 'Editor' : 'Viewer'}</span>
+                              <ChevronDown size={13} className="text-muted-foreground" />
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="min-w-[130px]">
+                              <DropdownMenuItem
+                                onClick={() => handleRoleChange(perm.id, perm.role, 'reader')}
+                                className="justify-between"
+                              >
+                                <span>Viewer</span>
+                                {perm.role !== 'writer' && <Check size={14} className="text-primary" />}
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() => handleRoleChange(perm.id, perm.role, 'writer')}
+                                className="justify-between"
+                              >
+                                <span>Editor</span>
+                                {perm.role === 'writer' && <Check size={14} className="text-primary" />}
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                variant="destructive"
+                                onClick={() => handleRoleChange(perm.id, perm.role, 'remove')}
+                              >
+                                <span>Remove</span>
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         )}
                       </div>
                     </div>

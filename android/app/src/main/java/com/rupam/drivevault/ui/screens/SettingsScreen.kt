@@ -21,6 +21,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.fragment.app.FragmentActivity
 import coil.compose.AsyncImage
@@ -474,13 +476,6 @@ fun SettingsScreen(
                     )
                     Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
                     SettingsActionRow(
-                        icon = Icons.Rounded.Dns,
-                        title = "Server Diagnostics & Health",
-                        subtitle = "Test Cloudflare Edge & Render backend live status",
-                        onClick = onServerCheckClick
-                    )
-                    Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
-                    SettingsActionRow(
                         icon = Icons.Rounded.DeleteOutline,
                         title = "Trash / Recycle Bin",
                         subtitle = "View, restore, or permanently delete files",
@@ -492,6 +487,65 @@ fun SettingsScreen(
                         title = "About DriveVault",
                         subtitle = "Developer info, website, support & donate",
                         onClick = onAboutClick
+                    )
+                }
+            }
+        }
+
+        // ── Support & Legal Group ──
+        item {
+            Text(
+                text = "Support & Legal",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column {
+                    SettingsActionRow(
+                        icon = Icons.Rounded.SupportAgent,
+                        title = "Help & Support",
+                        subtitle = "Report an issue or request a feature on GitHub",
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Rupam852/G-Drive-Vault/issues"))
+                                )
+                            }
+                        }
+                    )
+                    Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+                    SettingsActionRow(
+                        icon = Icons.Rounded.Policy,
+                        title = "Privacy Policy",
+                        subtitle = "How DriveVault protects your data & OAuth tokens",
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse("https://g-drive-vault.pages.dev/privacy-policy"))
+                                )
+                            }
+                        }
+                    )
+                    Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+                    SettingsActionRow(
+                        icon = Icons.Rounded.Gavel,
+                        title = "Terms of Service",
+                        subtitle = "Usage terms and Google Drive API compliance",
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse("https://g-drive-vault.pages.dev/terms-of-service"))
+                                )
+                            }
+                        }
                     )
                 }
             }

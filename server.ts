@@ -12,6 +12,7 @@ import stream from 'stream';
 import archiver from 'archiver';
 import os from 'os';
 import fs from 'fs';
+import zlib from 'zlib';
 import { Pool } from 'pg';
 
 dotenv.config();
@@ -39,6 +40,31 @@ app.use(cors({
 }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+// Lightweight built-in gzip compression for JSON API responses (>1 KB)
+app.use('/api', (req, res, next) => {
+  const acceptEncoding = String(req.headers['accept-encoding'] || '');
+  if (!acceptEncoding.includes('gzip')) return next();
+
+  const originalJson = res.json.bind(res);
+  res.json = (body: any) => {
+    const jsonStr = JSON.stringify(body);
+    if (jsonStr.length < 1024) {
+      return originalJson(body);
+    }
+    zlib.gzip(Buffer.from(jsonStr, 'utf8'), (err, compressed) => {
+      if (err || res.headersSent) {
+        return originalJson(body);
+      }
+      res.setHeader('Content-Encoding', 'gzip');
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Vary', 'Accept-Encoding');
+      res.send(compressed);
+    });
+    return res;
+  };
+  next();
+});
 app.use((req, res, next) => {
   console.log(`[HTTP ${req.method}] ${req.url} - x-goog-tokens:`, req.headers['x-goog-tokens'] ? 'present' : 'missing');
   next();

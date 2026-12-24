@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { User, Bell, Shield, Cloud, Info, LogOut, ChevronRight, Moon, Sun, Trash2, RefreshCw, X, CheckCircle, EyeOff, Eye, History, Database, Loader2, Pause, Play, ChevronDown, Download, Zap, Activity, Wifi, AlertCircle, Laptop } from 'lucide-react';
+import { User, Bell, Shield, Cloud, Info, LogOut, ChevronRight, Moon, Sun, Trash2, RefreshCw, X, CheckCircle, EyeOff, Eye, History, Database, Loader2, Pause, Play, ChevronDown, Download, Zap, Activity, Wifi, AlertCircle, Laptop, LifeBuoy, FileText, ShieldCheck, ExternalLink, MessageSquare } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { FileItem } from '../types';
@@ -76,6 +77,7 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isSecurityOpen, setIsSecurityOpen] = useState(false);
+  const [isSupportOpen, setIsSupportOpen] = useState(false);
   const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState(false);
   const [cfEdgeEnabled, setCfEdgeEnabled] = useState(isCloudflareEdgeEnabled());
   const [cfLatency, setCfLatency] = useState<any>({ status: 'active', message: 'Ready' });
@@ -251,43 +253,28 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
 
   const sectionedMenu = [
     {
-      title: 'Performance & Network',
+      title: 'Vault & Storage',
       items: [
-        {
-          icon: Zap,
-          label: 'Edge & Server Diagnostics',
-          desc: 'Cloudflare Edge CDN & Render latency',
-          color: 'text-amber-500',
-          bg: 'bg-amber-50 dark:bg-amber-900/20',
-          badge: cfEdgeEnabled ? '⚡ Edge Active' : 'Off',
-          badgeColor: cfEdgeEnabled ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400 border border-amber-300 dark:border-amber-800' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400',
-          onClick: () => { setIsDiagnosticsOpen(true); runDiagnostics(); }
-        },
         {
           icon: History,
           label: 'Transfer History',
           desc: 'Completed uploads & downloads log',
           color: 'text-sky-500',
-          bg: 'bg-sky-50 dark:bg-sky-900/20',
+          bg: 'bg-sky-500/10',
           badge: (uploadHistory.length + downloadHistory.length) > 0 ? `${uploadHistory.length + downloadHistory.length} total` : undefined,
           onClick: () => {
             if (onOpenTransfers) onOpenTransfers();
             else setIsTransfersOpen(true);
           }
         },
-      ]
-    },
-    {
-      title: 'Vault & Storage',
-      items: [
         {
           icon: Trash2,
           label: 'Trash Bin',
           desc: 'Manage and restore deleted files',
           color: 'text-rose-500',
-          bg: 'bg-rose-50 dark:bg-rose-900/20',
+          bg: 'bg-rose-500/10',
           badge: (trashedFiles || []).length > 0 ? `${(trashedFiles || []).length} items` : undefined,
-          badgeColor: 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400',
+          badgeColor: 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
           onClick: () => setIsTrashOpen(true)
         },
         {
@@ -295,9 +282,9 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
           label: 'Hidden Files',
           desc: 'Protected & vaulted private items',
           color: 'text-indigo-500',
-          bg: 'bg-indigo-50 dark:bg-indigo-900/20',
+          bg: 'bg-indigo-500/10',
           badge: (hiddenFiles || []).length > 0 ? `${(hiddenFiles || []).length} items` : undefined,
-          badgeColor: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-400',
+          badgeColor: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400',
           onClick: () => setIsHiddenOpen(true)
         },
         {
@@ -305,7 +292,7 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
           label: 'Security & Privacy',
           desc: 'Biometrics and account security',
           color: 'text-emerald-500',
-          bg: 'bg-emerald-50 dark:bg-emerald-900/20',
+          bg: 'bg-emerald-500/10',
           hideOnWeb: true,
           onClick: () => setIsSecurityOpen(true)
         },
@@ -319,7 +306,7 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
           label: 'File Permission',
           desc: 'Allow file downloads and local saves',
           color: 'text-blue-500',
-          bg: 'bg-blue-50 dark:bg-blue-900/20',
+          bg: 'bg-blue-500/10',
           toggle: true,
           checked: isDownloadEnabled,
           onChange: setIsDownloadEnabled
@@ -327,6 +314,35 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
         {
           isThemeSelector: true,
           label: 'Theme Appearance',
+        },
+      ]
+    },
+    {
+      title: 'Support & Legal',
+      items: [
+        {
+          icon: LifeBuoy,
+          label: 'Help & Support',
+          desc: 'Report an issue, feedback & developer contact',
+          color: 'text-teal-500',
+          bg: 'bg-teal-500/10',
+          onClick: () => setIsSupportOpen(true)
+        },
+        {
+          icon: ShieldCheck,
+          label: 'Privacy Policy',
+          desc: 'How DriveVault protects your data & OAuth tokens',
+          color: 'text-blue-500',
+          bg: 'bg-blue-500/10',
+          onClick: () => window.open('/privacy-policy', '_blank', 'noopener,noreferrer')
+        },
+        {
+          icon: FileText,
+          label: 'Terms of Service',
+          desc: 'Usage terms and Google Drive API compliance',
+          color: 'text-violet-500',
+          bg: 'bg-violet-500/10',
+          onClick: () => window.open('/terms-of-service', '_blank', 'noopener,noreferrer')
         },
       ]
     }
@@ -342,46 +358,42 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
       if (isProfileOpen) { e.preventDefault(); setIsProfileOpen(false); return; }
       if (isNotificationsOpen) { e.preventDefault(); setIsNotificationsOpen(false); return; }
       if (isSecurityOpen) { e.preventDefault(); setIsSecurityOpen(false); return; }
+      if (isSupportOpen) { e.preventDefault(); setIsSupportOpen(false); return; }
       if (isDiagnosticsOpen) { e.preventDefault(); setIsDiagnosticsOpen(false); return; }
     };
 
     window.addEventListener('vault-back', handleVaultBack);
     return () => window.removeEventListener('vault-back', handleVaultBack);
-  }, [isTrashOpen, isHiddenOpen, isTransfersOpen, isProfileOpen, isNotificationsOpen, isSecurityOpen, isDiagnosticsOpen]);
+  }, [isTrashOpen, isHiddenOpen, isTransfersOpen, isProfileOpen, isNotificationsOpen, isSecurityOpen, isSupportOpen, isDiagnosticsOpen]);
 
   return (
     <div className="p-4 md:p-10 pb-6 md:pb-8 space-y-6 md:space-y-8 max-w-4xl mx-auto w-full transition-colors">
       <header className="space-y-4">
-        <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight">Settings</h1>
+        <h1 className="text-2xl md:text-3xl font-black text-foreground tracking-tight">Settings</h1>
         
-        <div className="relative overflow-hidden rounded-3xl p-5 bg-gradient-to-br from-blue-600/10 via-indigo-600/5 to-transparent border border-blue-500/20 dark:border-blue-500/15 shadow-sm">
-          <div className="flex items-center gap-4">
-            <div className="relative">
-              <Avatar className="w-16 h-16 rounded-full ring-2 ring-blue-500/25 shadow-md">
-                <AvatarImage src={user?.picture} referrerPolicy="no-referrer" />
-                <AvatarFallback className="bg-gradient-to-tr from-blue-600 to-indigo-600 text-white text-2xl font-bold rounded-full">
-                  {user?.name?.[0] || 'U'}
-                </AvatarFallback>
-              </Avatar>
-              <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-emerald-500 rounded-full border-2 border-white dark:border-slate-900 flex items-center justify-center text-white" title="Connected">
-                <CheckCircle size={12} strokeWidth={3} />
-              </div>
-            </div>
+        <Card className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600/10 via-indigo-600/5 to-transparent border-blue-500/20 shadow-sm">
+          <CardContent className="p-5 flex items-center gap-4">
+            <Avatar className="w-16 h-16 rounded-full ring-2 ring-blue-500/25 shadow-md">
+              <AvatarImage src={user?.picture} referrerPolicy="no-referrer" />
+              <AvatarFallback className="bg-gradient-to-tr from-blue-600 to-indigo-600 text-white text-2xl font-bold rounded-full">
+                {user?.name?.[0] || 'U'}
+              </AvatarFallback>
+            </Avatar>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-slate-900 dark:text-white text-base md:text-lg truncate">{user?.name || 'User'}</h3>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-950/80 dark:text-blue-400 shrink-0">
+                <h3 className="font-bold text-foreground text-base md:text-lg truncate">{user?.name || 'User'}</h3>
+                <Badge variant="secondary" className="text-[10px] font-bold bg-primary/10 text-primary border-primary/20 shrink-0">
                   Google
-                </span>
+                </Badge>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">{user?.email || 'No email provided'}</p>
+              <p className="text-xs text-muted-foreground truncate mt-0.5">{user?.email || 'No email provided'}</p>
             </div>
 
             {onSwitchAccount && (
               <Button
-                variant="ghost"
+                variant="outline"
                 size="sm"
-                className="rounded-xl hover:bg-white/80 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium text-xs flex items-center gap-1 shrink-0 transition-all border border-slate-200/60 dark:border-slate-700/60 shadow-xs cursor-pointer"
+                className="rounded-xl bg-card/80 hover:bg-muted text-foreground font-medium text-xs flex items-center gap-1 shrink-0 border-border/80 shadow-xs"
                 onClick={onSwitchAccount}
                 title="Switch Google Account"
               >
@@ -389,8 +401,8 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
                 <ChevronDown size={14} />
               </Button>
             )}
-          </div>
-        </div>
+          </CardContent>
+        </Card>
       </header>
 
       <div className="space-y-6">
@@ -399,10 +411,10 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
           if (visibleItems.length === 0) return null;
           return (
             <div key={sIdx} className="space-y-2.5">
-              <h2 className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider px-1">
+              <h2 className="text-xs font-bold text-muted-foreground uppercase tracking-wider px-1">
                 {section.title}
               </h2>
-              <div className="bg-white dark:bg-slate-900/90 rounded-3xl border border-slate-100 dark:border-slate-800/80 divide-y divide-slate-100 dark:divide-slate-800/60 shadow-sm overflow-hidden">
+              <Card className="bg-card/95 rounded-3xl border-border/80 divide-y divide-border/60 shadow-sm overflow-hidden py-0 gap-0">
                 {visibleItems.map((rawItem, idx) => {
                   const item = rawItem as any;
                   if (item.isThemeSelector) {
@@ -410,68 +422,71 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
                       <div key={idx} className="p-4 space-y-3">
                         <div className="flex items-center gap-3.5">
                           <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                            currentThemeMode === 'dark' ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400' :
-                            currentThemeMode === 'light' ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-500' :
-                            'bg-blue-50 dark:bg-blue-950/60 text-blue-500'
+                            currentThemeMode === 'dark' ? 'bg-indigo-500/15 text-indigo-500 dark:text-indigo-400' :
+                            currentThemeMode === 'light' ? 'bg-amber-500/15 text-amber-500' :
+                            'bg-blue-500/15 text-blue-500'
                           }`}>
                             {currentThemeMode === 'dark' ? <Moon size={20} /> : currentThemeMode === 'light' ? <Sun size={20} /> : <Laptop size={20} />}
                           </div>
                           <div className="flex-1 min-w-0 text-left">
-                            <p className="font-semibold text-sm text-slate-800 dark:text-slate-200">Theme Appearance</p>
-                            <p className="text-[11px] text-slate-400 dark:text-slate-500 font-medium truncate mt-0.5">
+                            <p className="font-semibold text-sm text-foreground">Theme Appearance</p>
+                            <p className="text-[11px] text-muted-foreground font-medium truncate mt-0.5">
                               {currentThemeMode === 'system' ? 'Follows device appearance automatically' :
                                currentThemeMode === 'dark' ? 'High-contrast dark theme active' : 'Clean light theme active'}
                             </p>
                           </div>
-                          <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full capitalize shrink-0 ${
-                            currentThemeMode === 'system' ? 'bg-blue-100 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400' :
-                            currentThemeMode === 'light' ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-600 dark:text-amber-400' :
-                            'bg-indigo-100 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400'
+                          <Badge variant="secondary" className={`text-[10px] font-bold capitalize shrink-0 ${
+                            currentThemeMode === 'system' ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20' :
+                            currentThemeMode === 'light' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20' :
+                            'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20'
                           }`}>
                             {currentThemeMode === 'system' ? 'System' : currentThemeMode}
-                          </span>
+                          </Badge>
                         </div>
 
                         {/* Segmented 3-Way Selector: System Default | Light | Dark */}
-                        <div className="grid grid-cols-3 gap-2 p-1.5 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-slate-200/50 dark:border-slate-700/50">
-                          <button
+                        <div className="grid grid-cols-3 gap-2 p-1.5 bg-muted/80 rounded-2xl border border-border/60">
+                          <Button
                             type="button"
+                            variant="ghost"
                             onClick={() => handleSelectTheme('system')}
-                            className={`flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                            className={`h-9 flex items-center justify-center gap-2 rounded-xl text-xs transition-all ${
                               currentThemeMode === 'system'
-                                ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm border border-slate-200/80 dark:border-slate-700 font-bold'
-                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                                ? 'bg-card text-primary shadow-sm border border-border/80 font-bold hover:bg-card'
+                                : 'text-muted-foreground hover:text-foreground font-semibold'
                             }`}
                           >
-                            <Laptop size={14} className={currentThemeMode === 'system' ? 'text-blue-500' : ''} />
+                            <Laptop size={14} className={currentThemeMode === 'system' ? 'text-primary' : ''} />
                             <span>System</span>
-                          </button>
+                          </Button>
 
-                          <button
+                          <Button
                             type="button"
+                            variant="ghost"
                             onClick={() => handleSelectTheme('light')}
-                            className={`flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                            className={`h-9 flex items-center justify-center gap-2 rounded-xl text-xs transition-all ${
                               currentThemeMode === 'light'
-                                ? 'bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 shadow-sm border border-slate-200/80 dark:border-slate-700 font-bold'
-                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                                ? 'bg-card text-amber-600 dark:text-amber-400 shadow-sm border border-border/80 font-bold hover:bg-card'
+                                : 'text-muted-foreground hover:text-foreground font-semibold'
                             }`}
                           >
                             <Sun size={14} className={currentThemeMode === 'light' ? 'text-amber-500' : ''} />
                             <span>Light</span>
-                          </button>
+                          </Button>
 
-                          <button
+                          <Button
                             type="button"
+                            variant="ghost"
                             onClick={() => handleSelectTheme('dark')}
-                            className={`flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                            className={`h-9 flex items-center justify-center gap-2 rounded-xl text-xs transition-all ${
                               currentThemeMode === 'dark'
-                                ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm border border-slate-200/80 dark:border-slate-700 font-bold'
-                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                                ? 'bg-card text-indigo-600 dark:text-indigo-400 shadow-sm border border-border/80 font-bold hover:bg-card'
+                                : 'text-muted-foreground hover:text-foreground font-semibold'
                             }`}
                           >
                             <Moon size={14} className={currentThemeMode === 'dark' ? 'text-indigo-400' : ''} />
                             <span>Dark</span>
-                          </button>
+                          </Button>
                         </div>
                       </div>
                     );
@@ -484,7 +499,7 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
                       onClick={item.onClick}
                       className={`w-full flex items-center gap-3.5 p-4 transition-colors ${
                         item.onClick 
-                          ? 'cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 active:bg-slate-100 dark:active:bg-slate-800' 
+                          ? 'cursor-pointer hover:bg-muted/60 active:bg-muted' 
                           : ''
                       }`}
                     >
@@ -492,27 +507,27 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
                         <Icon size={20} />
                       </div>
                       <div className="flex-1 min-w-0 text-left">
-                        <p className="font-semibold text-sm text-slate-800 dark:text-slate-200 truncate">{item.label}</p>
-                        {item.desc && <p className="text-[11px] text-slate-400 dark:text-slate-500 font-medium truncate mt-0.5">{item.desc}</p>}
+                        <p className="font-semibold text-sm text-foreground truncate">{item.label}</p>
+                        {item.desc && <p className="text-[11px] text-muted-foreground font-medium truncate mt-0.5">{item.desc}</p>}
                       </div>
                       {item.badge && (
-                        <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${item.badgeColor || 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>
+                        <Badge variant="secondary" className={`text-[10px] font-bold ${item.badgeColor || 'bg-muted text-muted-foreground'}`}>
                           {item.badge}
-                        </span>
+                        </Badge>
                       )}
                       {item.toggle ? (
                         <Switch 
                           checked={item.checked !== undefined ? item.checked : isDarkMode} 
                           onCheckedChange={item.onChange || setIsDarkMode}
-                          className="data-[state=checked]:bg-blue-600"
+                          className="data-[state=checked]:bg-primary"
                         />
                       ) : (
-                        <ChevronRight size={18} className="text-slate-300 dark:text-slate-600 shrink-0" />
+                        <ChevronRight size={18} className="text-muted-foreground/60 shrink-0" />
                       )}
                     </div>
                   );
                 })}
-              </div>
+              </Card>
             </div>
           );
         })}
@@ -1099,16 +1114,81 @@ export default function Settings({ user, setUser, isDarkMode = false, setIsDarkM
         </div>
       )}
 
-      <button 
+      {isSupportOpen && (
+        <div className="fixed inset-0 z-[500] bg-background md:bg-black/60 md:backdrop-blur-sm flex flex-col md:items-center md:justify-center md:p-6 transition-all">
+          <div className="w-full h-full md:h-auto md:max-w-md bg-card/95 backdrop-blur-xl md:rounded-3xl md:shadow-2xl flex flex-col overflow-hidden border border-border/80">
+            <div className="p-5 flex items-center justify-between border-b border-border/70 shrink-0">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-teal-500/10 text-teal-500 flex items-center justify-center">
+                  <LifeBuoy size={18} />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-foreground">Help & Support</h2>
+                  <p className="text-[11px] text-muted-foreground">DriveVault v{currentVersion}</p>
+                </div>
+              </div>
+              <Button variant="ghost" size="icon-sm" onClick={() => setIsSupportOpen(false)} className="rounded-full">
+                <X size={18} />
+              </Button>
+            </div>
+
+            <div className="p-5 space-y-3 overflow-y-auto">
+              <Button
+                variant="outline"
+                onClick={() => window.open('https://github.com/Rupam852/G-Drive-Vault/issues', '_blank', 'noopener,noreferrer')}
+                className="w-full h-auto justify-between p-4 rounded-2xl border-border/70 bg-muted/40 hover:bg-muted"
+              >
+                <div className="flex items-center gap-3 text-left">
+                  <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                    <MessageSquare size={17} />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-foreground">Report a Bug or Request Feature</p>
+                    <p className="text-[11px] text-muted-foreground">Open an issue on GitHub</p>
+                  </div>
+                </div>
+                <ExternalLink size={15} className="text-muted-foreground shrink-0" />
+              </Button>
+
+              <Button
+                variant="outline"
+                onClick={() => window.open('https://link-flow-program.vercel.app/rupam-bairagya', '_blank', 'noopener,noreferrer')}
+                className="w-full h-auto justify-between p-4 rounded-2xl border-border/70 bg-muted/40 hover:bg-muted"
+              >
+                <div className="flex items-center gap-3 text-left">
+                  <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center shrink-0">
+                    <User size={17} />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-foreground">Contact Developer</p>
+                    <p className="text-[11px] text-muted-foreground">Rupam Bairagya • Portfolio & Links</p>
+                  </div>
+                </div>
+                <ExternalLink size={15} className="text-muted-foreground shrink-0" />
+              </Button>
+
+              <div className="p-4 rounded-2xl bg-muted/50 border border-border/60 space-y-1.5 text-xs text-muted-foreground">
+                <p className="font-semibold text-foreground">Quick Tip</p>
+                <p className="leading-relaxed">
+                  If files or storage look out of date, tap <span className="font-semibold text-foreground">Sync Drive</span> on the Dashboard to fetch fresh data from Google Drive.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <Button
+        variant="destructive"
         onClick={onLogout}
-        className="w-full flex items-center justify-center gap-2.5 p-4 text-red-600 dark:text-red-400 font-bold bg-red-500/10 hover:bg-red-500/15 border border-red-500/20 dark:border-red-500/30 rounded-2xl active:scale-[0.98] transition-all cursor-pointer shadow-xs"
+        className="w-full h-12 rounded-2xl bg-destructive/10 text-destructive hover:bg-destructive/15 border border-destructive/20 font-bold gap-2.5 shadow-xs"
       >
         <LogOut size={18} />
         <span>Log Out</span>
-      </button>
+      </Button>
 
       <div className="text-center">
-        <p className="text-[10px] text-slate-400 dark:text-slate-600 uppercase tracking-widest font-bold">Drive Vault v{currentVersion}</p>
+        <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">Drive Vault v{currentVersion}</p>
       </div>
     </div>
   );

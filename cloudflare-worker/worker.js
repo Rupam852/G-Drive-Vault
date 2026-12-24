@@ -106,6 +106,26 @@ async function handleMediaStream(request, url, env, ctx) {
 
   // Target Google Drive v3 API media download endpoint
   const driveApiUrl = `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&supportsAllDrives=true`;
+  const rangeHeader = request.headers.get("Range");
+  const isInline = url.searchParams.get("inline") === "true";
+  const dlFilename = url.searchParams.get("filename") || url.searchParams.get("download");
+
+  // User-isolated Edge Cache key for non-range GET requests (serves repeated images/audio/PDFs in <20ms)
+  let edgeCache = null;
+  let edgeCacheKey = null;
+  if (request.method === "GET" && !rangeHeader && !dlFilename && typeof caches !== "undefined" && caches.default) {
+    try {
+      edgeCache = caches.default;
+      const tokenSeed = refreshToken || accessToken;
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(tokenSeed));
+      const tokenHash = Array.from(new Uint8Array(digest)).slice(0, 8).map(b => b.toString(16).padStart(2, "0")).join("");
+      edgeCacheKey = new Request(`${url.origin}/__edge_cache/${fileId}?inline=${isInline}&u=${tokenHash}`);
+      const cachedRes = await edgeCache.match(edgeCacheKey);
+      if (cachedRes) {
+        return cachedRes;
+      }
+    } catch {}
+  }
 
   async function fetchDriveMedia(token) {
     const upstreamHeaders = new Headers();
@@ -113,7 +133,6 @@ async function handleMediaStream(request, url, env, ctx) {
     upstreamHeaders.set("User-Agent", "DriveVault-Cloudflare-Edge/1.0");
 
     // Pass through Range header for video seeking (HTTP 206 Partial Content)
-    const rangeHeader = request.headers.get("Range");
     if (rangeHeader) {
       upstreamHeaders.set("Range", rangeHeader);
     }
@@ -173,8 +192,9 @@ async function handleMediaStream(request, url, env, ctx) {
   responseHeaders.set("Access-Control-Expose-Headers", "Content-Range, Content-Length, Accept-Ranges, Content-Disposition");
   responseHeaders.set("Accept-Ranges", "bytes");
 
-  const dlFilename = url.searchParams.get("filename") || url.searchParams.get("download");
-  if (dlFilename) {
+  if (isInline) {
+    responseHeaders.set("Content-Disposition", "inline");
+  } else if (dlFilename) {
     responseHeaders.set("Content-Disposition", `attachment; filename="${encodeURIComponent(dlFilename)}"`);
   }
 
@@ -183,12 +203,22 @@ async function handleMediaStream(request, url, env, ctx) {
     responseHeaders.set("Cache-Control", "public, max-age=86400, s-maxage=86400, stale-while-revalidate=3600");
   }
 
-  // Stream bytes directly with zero buffering (0 MB RAM on Worker and Render)
-  return new Response(googleResponse.body, {
+  const finalResponse = new Response(googleResponse.body, {
     status: googleResponse.status,
     statusText: googleResponse.statusText,
     headers: responseHeaders
   });
+
+  // Store 200 OK non-range responses (<25MB) in Cloudflare Edge Cache
+  if (edgeCache && edgeCacheKey && googleResponse.status === 200) {
+    const contentLength = parseInt(googleResponse.headers.get("Content-Length") || "0", 10);
+    if (contentLength > 0 && contentLength <= 25 * 1024 * 1024) {
+      ctx.waitUntil(edgeCache.put(edgeCacheKey, finalResponse.clone()));
+    }
+  }
+
+  // Stream bytes directly with zero buffering (0 MB RAM on Worker and Render)
+  return finalResponse;
 }
 
 /**

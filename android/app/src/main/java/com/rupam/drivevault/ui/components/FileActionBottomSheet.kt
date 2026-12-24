@@ -1,10 +1,7 @@
 package com.rupam.drivevault.ui.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -12,17 +9,16 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.rupam.drivevault.cast.CastManager
 import com.rupam.drivevault.model.DriveFile
 import com.rupam.drivevault.model.FileCategoryType
 import com.rupam.drivevault.ui.theme.BluePrimary
-import com.rupam.drivevault.cast.CastManager
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,7 +50,7 @@ fun FileActionBottomSheet(
         containerColor = MaterialTheme.colorScheme.surface,
         dragHandle = {
             Surface(
-                modifier = Modifier.padding(top = 12.dp, bottom = 8.dp),
+                modifier = Modifier.padding(top = 12.dp, bottom = 6.dp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
                 shape = RoundedCornerShape(10.dp)
             ) {
@@ -66,31 +62,39 @@ fun FileActionBottomSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
-                .padding(bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // ── File Header Info Card ──
             Surface(
                 shape = RoundedCornerShape(18.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
-                    modifier = Modifier.padding(14.dp),
+                    modifier = Modifier.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Icon(
-                        imageVector = getCategoryIcon(file.type),
-                        contentDescription = null,
-                        tint = iconColor,
-                        modifier = Modifier.size(34.dp)
-                    )
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = iconColor.copy(alpha = 0.12f),
+                        modifier = Modifier.size(42.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = getCategoryIcon(file.type),
+                                contentDescription = null,
+                                tint = iconColor,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                    }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = file.name,
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
@@ -100,139 +104,104 @@ fun FileActionBottomSheet(
                         Text(
                             text = if (file.date.isNotBlank()) "${file.size} • ${file.date}" else file.size,
                             style = MaterialTheme.typography.bodySmall,
-                            fontSize = 12.sp,
+                            fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f))
+            // ── Quick Action Row (4 Primary Actions: Preview/Open, Save/ZIP, Share, Star) ──
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                QuickActionTile(
+                    icon = if (isFolder) Icons.Rounded.FolderOpen else Icons.Rounded.Visibility,
+                    label = if (isFolder) "Open" else "Preview",
+                    tint = Color(0xFF3B82F6),
+                    onClick = { onDismiss(); onOpen(file) },
+                    modifier = Modifier.weight(1f)
+                )
+                QuickActionTile(
+                    icon = if (isFolder) Icons.Rounded.FolderZip else Icons.Rounded.Download,
+                    label = if (isFolder) "ZIP" else "Save",
+                    tint = if (isFolder) Color(0xFFF59E0B) else Color(0xFF14B8A6),
+                    onClick = { onDismiss(); onDownload(file) },
+                    modifier = Modifier.weight(1f)
+                )
+                QuickActionTile(
+                    icon = Icons.Rounded.Share,
+                    label = "Share",
+                    tint = Color(0xFF10B981),
+                    onClick = { onDismiss(); onShare(file) },
+                    modifier = Modifier.weight(1f)
+                )
+                QuickActionTile(
+                    icon = if (file.starred) Icons.Rounded.Star else Icons.Rounded.StarOutline,
+                    label = if (file.starred) "Starred" else "Star",
+                    tint = Color(0xFFF59E0B),
+                    isHighlighted = file.starred,
+                    onClick = { onDismiss(); onToggleStar(file) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
 
-            // ── Action Items List ──
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.18f))
+
+            // ── Compact Secondary Actions ──
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                // Open / Preview
-                ActionMenuItem(
-                    icon = if (isFolder) Icons.Rounded.FolderOpen else Icons.Rounded.Visibility,
-                    title = if (isFolder) "Open Folder" else "Open & Preview",
-                    subtitle = if (isFolder) "View folder contents" else "View file in-app",
-                    onClick = {
-                        onDismiss()
-                        onOpen(file)
-                    }
-                )
-
-                // Cast to Smart TV / Chromecast (Only visible for Video, Audio, and Photos. Hidden for folders and other files)
                 if (isCastable) {
                     val castSubtitle = when {
-                        isCasting -> "Currently casting to ${castDeviceName ?: "TV Screen"}"
-                        isWifiConnected -> "Stream to nearby Smart TV / Chromecast (Wi-Fi or Hotspot)"
-                        else -> "Network Required (Connect to Wi-Fi or Hotspot)"
+                        isCasting -> "Casting to ${castDeviceName ?: "TV"}"
+                        isWifiConnected -> "Smart TV / Chromecast ready"
+                        else -> "Connect to Wi-Fi or Hotspot"
                     }
-                    ActionMenuItem(
+                    CompactActionRow(
                         icon = if (isCasting) Icons.Rounded.CastConnected else Icons.Rounded.Cast,
-                        title = if (isCasting) "Casting to TV" else "Cast to TV / Chromecast",
+                        title = if (isCasting) "Casting to TV" else "Cast to TV",
                         subtitle = castSubtitle,
                         iconTint = if (isWifiConnected || isCasting) BluePrimary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
                         enabled = isWifiConnected || isCasting,
-                        onClick = {
-                            onDismiss()
-                            onCast(file)
-                        }
+                        onClick = { onDismiss(); onCast(file) }
                     )
                 }
 
-                // Download (Direct for files, ZIP archive for folders)
-                if (!isFolder) {
-                    ActionMenuItem(
-                        icon = Icons.Rounded.Download,
-                        title = "Download to Device",
-                        subtitle = "High-speed edge download",
-                        onClick = {
-                            onDismiss()
-                            onDownload(file)
-                        }
-                    )
-                } else {
-                    ActionMenuItem(
-                        icon = Icons.Rounded.FolderZip,
-                        title = "Download as ZIP",
-                        subtitle = "Download all files as .zip archive",
-                        onClick = {
-                            onDismiss()
-                            onDownload(file)
-                        }
-                    )
-                }
-
-                // Star / Unstar
-                ActionMenuItem(
-                    icon = if (file.starred) Icons.Rounded.Star else Icons.Rounded.StarOutline,
-                    title = if (file.starred) "Remove from Starred" else "Add to Starred",
-                    iconTint = if (file.starred) Color(0xFFFBBF24) else MaterialTheme.colorScheme.onSurface,
-                    onClick = {
-                        onDismiss()
-                        onToggleStar(file)
-                    }
-                )
-
-                // Rename
-                ActionMenuItem(
+                CompactActionRow(
                     icon = Icons.Rounded.DriveFileRenameOutline,
                     title = "Rename",
-                    onClick = {
-                        onDismiss()
-                        onRename(file)
-                    }
+                    iconTint = Color(0xFF6366F1),
+                    onClick = { onDismiss(); onRename(file) }
                 )
 
-                // Move
-                ActionMenuItem(
+                CompactActionRow(
                     icon = Icons.Rounded.DriveFileMove,
-                    title = "Move",
-                    subtitle = "Change folder location",
-                    onClick = {
-                        onDismiss()
-                        onMove(file)
-                    }
+                    title = "Move to Folder",
+                    iconTint = Color(0xFFF97316),
+                    onClick = { onDismiss(); onMove(file) }
                 )
 
-                // Share
-                ActionMenuItem(
-                    icon = Icons.Rounded.Share,
-                    title = "Share",
-                    subtitle = "Send link or file details",
-                    onClick = {
-                        onDismiss()
-                        onShare(file)
-                    }
-                )
-
-                // File Details
-                ActionMenuItem(
+                CompactActionRow(
                     icon = Icons.Rounded.Info,
                     title = "Details & Info",
-                    subtitle = "View full file properties",
-                    onClick = {
-                        onDismiss()
-                        onViewDetails(file)
-                    }
+                    iconTint = Color(0xFFF59E0B),
+                    onClick = { onDismiss(); onViewDetails(file) }
                 )
 
-                // Delete / Trash (Destructive)
-                ActionMenuItem(
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f),
+                    modifier = Modifier.padding(vertical = 4.dp)
+                )
+
+                CompactActionRow(
                     icon = Icons.Rounded.DeleteOutline,
                     title = "Move to Trash",
-                    subtitle = "Delete from Google Drive",
                     iconTint = MaterialTheme.colorScheme.error,
                     textColor = MaterialTheme.colorScheme.error,
-                    onClick = {
-                        onDismiss()
-                        onDelete(file)
-                    }
+                    onClick = { onDismiss(); onDelete(file) }
                 )
             }
         }
@@ -240,7 +209,48 @@ fun FileActionBottomSheet(
 }
 
 @Composable
-private fun ActionMenuItem(
+private fun QuickActionTile(
+    icon: ImageVector,
+    label: String,
+    tint: Color,
+    isHighlighted: Boolean = false,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(16.dp),
+        color = if (isHighlighted) tint.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        border = BorderStroke(
+            1.dp,
+            if (isHighlighted) tint.copy(alpha = 0.4f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
+        ),
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier.padding(vertical = 11.dp, horizontal = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                tint = tint,
+                modifier = Modifier.size(20.dp)
+            )
+            Text(
+                text = label,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = if (isHighlighted) tint else MaterialTheme.colorScheme.onSurface,
+                maxLines = 1
+            )
+        }
+    }
+}
+
+@Composable
+private fun CompactActionRow(
     icon: ImageVector,
     title: String,
     subtitle: String? = null,
@@ -252,28 +262,28 @@ private fun ActionMenuItem(
     Surface(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(12.dp),
         color = Color.Transparent,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 11.dp),
+                .padding(horizontal = 10.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Surface(
-                shape = CircleShape,
+                shape = RoundedCornerShape(10.dp),
                 color = if (enabled) iconTint.copy(alpha = 0.12f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
-                modifier = Modifier.size(38.dp)
+                modifier = Modifier.size(34.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = icon,
                         contentDescription = title,
                         tint = if (enabled) iconTint else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.28f),
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(18.dp)
                     )
                 }
             }
@@ -281,8 +291,8 @@ private fun ActionMenuItem(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
                     color = if (enabled) textColor else textColor.copy(alpha = 0.38f)
                 )
                 if (!subtitle.isNullOrBlank()) {

@@ -33,6 +33,71 @@ import ServerWakeupPopup, { WakeStatus } from './components/ServerWakeupPopup';
 // Define API Base URL for mobile and production environments
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://g-drive-vault-api.onrender.com';
 const CURRENT_VERSION = '1.5.3';
+const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes local cache TTL
+
+interface CachedFolderEntry {
+  data: FileItem[];
+  ts: number;
+}
+
+interface CachedMeta {
+  storageInfo?: any;
+  storageInfoTs?: number;
+  storageBreakdown?: any;
+  storageBreakdownTs?: number;
+  recentFiles?: FileItem[];
+  recentFilesTs?: number;
+  trashedFiles?: FileItem[];
+  trashedFilesTs?: number;
+  hiddenFiles?: FileItem[];
+  hiddenFilesTs?: number;
+}
+
+function getCachePrefix(email?: string | null): string {
+  return `drive_vault_cache_v1_${(email || 'default').toLowerCase()}`;
+}
+
+function readCachedFolders(email?: string | null): Record<string, CachedFolderEntry> {
+  try {
+    const raw = localStorage.getItem(`${getCachePrefix(email)}_folders`);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeCachedFolders(email: string | null | undefined, map: Record<string, CachedFolderEntry>) {
+  try {
+    localStorage.setItem(`${getCachePrefix(email)}_folders`, JSON.stringify(map));
+  } catch (e) {
+    console.warn('[Cache] Failed to persist folder cache:', e);
+  }
+}
+
+function readCachedMeta(email?: string | null): CachedMeta {
+  try {
+    const raw = localStorage.getItem(`${getCachePrefix(email)}_meta`);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeCachedMeta(email: string | null | undefined, patch: Partial<CachedMeta>) {
+  try {
+    const current = readCachedMeta(email);
+    localStorage.setItem(`${getCachePrefix(email)}_meta`, JSON.stringify({ ...current, ...patch }));
+  } catch (e) {
+    console.warn('[Cache] Failed to persist meta cache:', e);
+  }
+}
+
+function clearUserCache(email?: string | null) {
+  try {
+    localStorage.removeItem(`${getCachePrefix(email)}_folders`);
+    localStorage.removeItem(`${getCachePrefix(email)}_meta`);
+  } catch {}
+}
 
 // Global fetch interceptor to automatically save refreshed OAuth tokens sent by the backend
 if (typeof window !== 'undefined') {
@@ -76,18 +141,24 @@ export default function App() {
     const saved = localStorage.getItem('drive_vault_user');
     return saved ? JSON.parse(saved) : null;
   });
-  const [storageInfo, setStorageInfo] = useState<any>(null);
+  const initialEmail = user?.email || null;
+  const initialMeta = typeof window !== 'undefined' ? readCachedMeta(initialEmail) : {};
+  const initialFolders = typeof window !== 'undefined' ? readCachedFolders(initialEmail) : {};
+  const [storageInfo, setStorageInfo] = useState<any>(() => initialMeta.storageInfo ?? null);
   const [tokens, setTokens] = useState<any>(() => {
     const saved = localStorage.getItem('drive_vault_tokens');
     return saved ? JSON.parse(saved) : null;
   });
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(() => !(user && tokens));
   const [wakeStatus, setWakeStatus] = useState<WakeStatus | null>(null);
   const retryCount = useRef(0);
-  const [files, setFiles] = useState<FileItem[]>([]);
-  const [recentFiles, setRecentFiles] = useState<FileItem[]>([]);
-  const [trashedFiles, setTrashedFiles] = useState<FileItem[]>([]);
-  const [hiddenFiles, setHiddenFiles] = useState<FileItem[]>([]);
+  const [files, setFiles] = useState<FileItem[]>(() => {
+    const initialKey = `${sessionStorage.getItem('drive_vault_current_folder_id') || 'root'}_${sessionStorage.getItem('drive_vault_file_filter') || 'all'}`;
+    return initialFolders[initialKey]?.data || [];
+  });
+  const [recentFiles, setRecentFiles] = useState<FileItem[]>(() => initialMeta.recentFiles || []);
+  const [trashedFiles, setTrashedFiles] = useState<FileItem[]>(() => initialMeta.trashedFiles || []);
+  const [hiddenFiles, setHiddenFiles] = useState<FileItem[]>(() => initialMeta.hiddenFiles || []);
   const [autoOpenFile, setAutoOpenFile] = useState<FileItem | null>(null);
   const [updateInfo, setUpdateInfo] = useState<any>(null);
   const [showUpdatePopup, setShowUpdatePopup] = useState(false);
@@ -110,20 +181,40 @@ export default function App() {
   })();
   const [currentFolderId, setCurrentFolderId] = useState<string>(initialFolderId);
   const currentFolderIdRef = useRef<string>(initialFolderId); // always latest, no stale closure
-  const folderCacheRef = useRef<Record<string, FileItem[]>>({});
+  const folderCacheRef = useRef<Record<string, FileItem[]>>(
+    Object.fromEntries(Object.entries(initialFolders).map(([k, v]) => [k, v.data]))
+  );
+  const folderCacheTsRef = useRef<Record<string, number>>(
+    Object.fromEntries(Object.entries(initialFolders).map(([k, v]) => [k, v.ts]))
+  );
   const [isFilesLoading, setIsFilesLoading] = useState(false);
   const fetchFilesAbortRef = useRef<AbortController | null>(null);
 
   const invalidateFolderCache = (folderId?: string) => {
+    const email = user?.email;
+    const persisted = readCachedFolders(email);
     if (folderId) {
       Object.keys(folderCacheRef.current).forEach(key => {
         if (key.startsWith(`${folderId}_`)) {
           delete folderCacheRef.current[key];
+          delete folderCacheTsRef.current[key];
+          delete persisted[key];
         }
       });
     } else {
       folderCacheRef.current = {};
+      folderCacheTsRef.current = {};
+      Object.keys(persisted).forEach(k => delete persisted[k]);
     }
+    writeCachedFolders(email, persisted);
+    // Mark meta cache stale so next sync or update refreshes storage/recent/trash/hidden
+    writeCachedMeta(email, {
+      storageInfoTs: 0,
+      storageBreakdownTs: 0,
+      recentFilesTs: 0,
+      trashedFilesTs: 0,
+      hiddenFilesTs: 0,
+    });
   };
   const [breadcrumb, setBreadcrumb] = useState<{ id: string, name: string }[]>(() => {
     const saved = sessionStorage.getItem('drive_vault_breadcrumb');
@@ -254,8 +345,10 @@ export default function App() {
   const uploadSessionsRef = useRef<Record<string, { uploadUrl: string, file: File, currentFolderId: string }>>({});
   const uploadSpeedsRef = useRef<Record<string, number>>({});
   const [defaultOpenTransfers, setDefaultOpenTransfers] = useState(false);
-  const [storageBreakdown, setStorageBreakdown] = useState<any>(null);
-  const [categorySyncState, setCategorySyncState] = useState<'syncing' | 'synced' | 'idle'>('syncing');
+  const [storageBreakdown, setStorageBreakdown] = useState<any>(() => initialMeta.storageBreakdown ?? null);
+  const [categorySyncState, setCategorySyncState] = useState<'syncing' | 'synced' | 'idle'>(() =>
+    initialMeta.storageBreakdown ? 'idle' : 'syncing'
+  );
   const [isDownloadEnabled, setIsDownloadEnabled] = useState(() => {
     const saved = localStorage.getItem('drive_vault_download_permission');
     return saved !== null ? saved === 'true' : true;
@@ -499,6 +592,7 @@ export default function App() {
       } else if (res.status === 401) {
         // Explicitly unauthorized - server is awake, but tokens missing/invalid
         console.log('[App] User not authenticated (401)');
+        clearUserCache(user?.email);
         setUser(null);
         localStorage.removeItem('drive_vault_user');
         localStorage.removeItem('drive_vault_tokens');
@@ -518,8 +612,16 @@ export default function App() {
     }
   };
 
-  const fetchStorage = async (currentTokens?: any) => {
+  const fetchStorage = async (currentTokens?: any, force: boolean = false) => {
     const activeTokens = currentTokens || tokens;
+    const email = user?.email;
+    if (!force) {
+      const meta = readCachedMeta(email);
+      if (meta.storageInfo && meta.storageInfoTs && Date.now() - meta.storageInfoTs < CACHE_TTL_MS) {
+        setStorageInfo(meta.storageInfo);
+        return;
+      }
+    }
     try {
       const headers: any = {};
       if (activeTokens) {
@@ -529,14 +631,24 @@ export default function App() {
       if (res.ok) {
         const data = await res.json();
         setStorageInfo(data.storageQuota);
+        writeCachedMeta(email, { storageInfo: data.storageQuota, storageInfoTs: Date.now() });
       }
     } catch (err) {
       console.error('Error fetching storage:', err);
     }
   };
 
-  const fetchStorageBreakdown = async (currentTokens?: any) => {
+  const fetchStorageBreakdown = async (currentTokens?: any, force: boolean = false) => {
     const activeTokens = currentTokens || tokens;
+    const email = user?.email;
+    if (!force) {
+      const meta = readCachedMeta(email);
+      if (meta.storageBreakdown && meta.storageBreakdownTs && Date.now() - meta.storageBreakdownTs < CACHE_TTL_MS) {
+        setStorageBreakdown(meta.storageBreakdown);
+        setCategorySyncState('idle');
+        return;
+      }
+    }
     setCategorySyncState('syncing');
     try {
       const headers: any = {};
@@ -547,6 +659,7 @@ export default function App() {
       if (res.ok) {
         const data = await res.json();
         setStorageBreakdown(data);
+        writeCachedMeta(email, { storageBreakdown: data, storageBreakdownTs: Date.now() });
         setCategorySyncState('synced');
         setTimeout(() => {
           setCategorySyncState('idle');
@@ -560,8 +673,16 @@ export default function App() {
     }
   };
 
-  const fetchRecentFiles = async (currentTokens?: any) => {
+  const fetchRecentFiles = async (currentTokens?: any, force: boolean = false) => {
     const activeTokens = currentTokens || tokens;
+    const email = user?.email;
+    if (!force) {
+      const meta = readCachedMeta(email);
+      if (meta.recentFiles && meta.recentFilesTs && Date.now() - meta.recentFilesTs < CACHE_TTL_MS) {
+        setRecentFiles(meta.recentFiles);
+        return;
+      }
+    }
     try {
       const headers: any = {};
       if (activeTokens) {
@@ -572,14 +693,23 @@ export default function App() {
         const driveFiles = await res.json();
         const mapped = mapDriveFiles(driveFiles);
         setRecentFiles(mapped);
+        writeCachedMeta(email, { recentFiles: mapped, recentFilesTs: Date.now() });
       }
     } catch (err) {
       console.error('Error fetching recent files:', err);
     }
   };
 
-  const fetchTrash = async (currentTokens?: any) => {
+  const fetchTrash = async (currentTokens?: any, force: boolean = false) => {
     const activeTokens = currentTokens || tokens;
+    const email = user?.email;
+    if (!force) {
+      const meta = readCachedMeta(email);
+      if (meta.trashedFiles && meta.trashedFilesTs && Date.now() - meta.trashedFilesTs < CACHE_TTL_MS) {
+        setTrashedFiles(meta.trashedFiles);
+        return;
+      }
+    }
     try {
       const headers: any = {};
       if (activeTokens) {
@@ -588,22 +718,34 @@ export default function App() {
       const res = await fetch(`${API_BASE_URL}/api/drive/trash`, { headers, credentials: 'include' });
       if (res.ok) {
         const data = await res.json();
-        setTrashedFiles(mapDriveFiles(data));
+        const mapped = mapDriveFiles(data);
+        setTrashedFiles(mapped);
+        writeCachedMeta(email, { trashedFiles: mapped, trashedFilesTs: Date.now() });
       }
     } catch (err) {
       console.error('Error fetching trash:', err);
     }
   };
 
-  const fetchHiddenFiles = async (currentTokens?: any) => {
+  const fetchHiddenFiles = async (currentTokens?: any, force: boolean = false) => {
     const activeTokens = currentTokens || tokens;
+    const email = user?.email;
+    if (!force) {
+      const meta = readCachedMeta(email);
+      if (meta.hiddenFiles && meta.hiddenFilesTs && Date.now() - meta.hiddenFilesTs < CACHE_TTL_MS) {
+        setHiddenFiles(meta.hiddenFiles);
+        return;
+      }
+    }
     try {
       const headers: any = {};
       if (activeTokens) headers['x-goog-tokens'] = JSON.stringify(activeTokens);
       const res = await fetch(`${API_BASE_URL}/api/drive/hidden`, { headers, credentials: 'include' });
       if (res.ok) {
         const data = await res.json();
-        setHiddenFiles(mapDriveFiles(data));
+        const mapped = mapDriveFiles(data);
+        setHiddenFiles(mapped);
+        writeCachedMeta(email, { hiddenFiles: mapped, hiddenFilesTs: Date.now() });
       }
     } catch (err) {
       console.error('Error fetching hidden files:', err);
@@ -703,8 +845,8 @@ export default function App() {
         type,
         size: f.size ? formatBytes(parseInt(f.size)) : (type === 'folder' ? 'Folder' : '0 B'),
         sizeBytes: parseInt(f.size || '0'),
-        date: new Date(f.createdTime).toLocaleDateString(),
-        timestamp: new Date(f.createdTime).getTime(),
+        date: new Date(f.modifiedTime || f.createdTime).toLocaleDateString(),
+        timestamp: new Date(f.modifiedTime || f.createdTime).getTime(),
         thumbnail: f.thumbnailLink,
         webViewLink: f.webViewLink,
         starred: f.starred,
@@ -718,8 +860,9 @@ export default function App() {
     });
   };
 
-  const fetchFiles = async (folderId: string = 'root', currentTokens?: any, filter?: string) => {
+  const fetchFiles = async (folderId: string = 'root', currentTokens?: any, filter?: string, force: boolean = false) => {
     const activeTokens = currentTokens || tokens;
+    const email = user?.email;
     const cacheKey = `${folderId}_${filter || 'all'}`;
 
     // Cancel in-flight file fetch requests to avoid race conditions when switching quickly
@@ -729,10 +872,14 @@ export default function App() {
     const controller = new AbortController();
     fetchFilesAbortRef.current = controller;
 
-    // Stale-While-Revalidate: render instantly from cache if available (0ms lag!)
-    if (folderCacheRef.current[cacheKey]) {
+    // Cache-first: render instantly from localStorage/memory cache and skip API call if still fresh
+    if (!force && folderCacheRef.current[cacheKey]) {
       setFiles(folderCacheRef.current[cacheKey]);
       setIsFilesLoading(false);
+      const cachedTs = folderCacheTsRef.current[cacheKey] || 0;
+      if (Date.now() - cachedTs < CACHE_TTL_MS) {
+        return;
+      }
     } else {
       // If switching to a specific category not yet cached, clear stale items so
       // previous category items don't falsely evaluate to empty folder during fetch
@@ -760,9 +907,14 @@ export default function App() {
       if (res.ok) {
         const driveFiles = await res.json();
         const mappedFiles = mapDriveFiles(driveFiles);
+        const now = Date.now();
         
-        // Update both the cache and the UI state with the fresh server data
+        // Update both the in-memory cache, localStorage cache, and the UI state
         folderCacheRef.current[cacheKey] = mappedFiles;
+        folderCacheTsRef.current[cacheKey] = now;
+        const persisted = readCachedFolders(email);
+        persisted[cacheKey] = { data: mappedFiles, ts: now };
+        writeCachedFolders(email, persisted);
         setFiles(mappedFiles);
       } else {
         console.error('[App] Failed to fetch files:', res.status);
@@ -2204,10 +2356,10 @@ export default function App() {
             setActiveTab={setActiveTab}
             onRefreshStorage={async () => {
               await Promise.allSettled([
-                fetchStorage(),
-                fetchStorageBreakdown(),
-                fetchRecentFiles(),
-                fetchFiles(currentFolderIdRef.current ?? 'root')
+                fetchStorage(undefined, true),
+                fetchStorageBreakdown(undefined, true),
+                fetchRecentFiles(undefined, true),
+                fetchFiles(currentFolderIdRef.current ?? 'root', undefined, fileFilterRef.current === 'all' ? undefined : fileFilterRef.current, true)
               ]);
             }}
             onCategoryClick={handleCategoryClick}
@@ -2351,10 +2503,10 @@ export default function App() {
           setActiveTab={setActiveTab}
           onRefreshStorage={async () => {
             await Promise.allSettled([
-              fetchStorage(),
-              fetchStorageBreakdown(),
-              fetchRecentFiles(),
-              fetchFiles(currentFolderIdRef.current ?? 'root')
+              fetchStorage(undefined, true),
+              fetchStorageBreakdown(undefined, true),
+              fetchRecentFiles(undefined, true),
+              fetchFiles(currentFolderIdRef.current ?? 'root', undefined, fileFilterRef.current === 'all' ? undefined : fileFilterRef.current, true)
             ]);
           }}
           onDelete={handleDeleteFile}

@@ -19,6 +19,8 @@ import androidx.compose.ui.unit.sp
 import com.rupam.drivevault.model.CategoryStat
 import com.rupam.drivevault.model.CategorySyncState
 import com.rupam.drivevault.model.FileCategoryType
+import java.text.NumberFormat
+import java.util.Locale
 
 /**
  * Returns the appropriate Material Icon for each category type
@@ -65,19 +67,26 @@ fun CategoryCard(
                 .fillMaxWidth(),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            // Top Row: Clean Floating Icon (NO box around it!) + Sleek Count / Sync Badge
+            // Top Row: Tinted Squircle Icon Box + Sleek Count / Sync Badge
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Direct floating icon with vibrant tint
-                Icon(
-                    imageVector = getCategoryIcon(category.type),
-                    contentDescription = category.title,
-                    tint = category.accentColor,
-                    modifier = Modifier.size(28.dp)
-                )
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = category.accentColor.copy(alpha = 0.12f),
+                    modifier = Modifier.size(44.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = getCategoryIcon(category.type),
+                            contentDescription = category.title,
+                            tint = category.accentColor,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                }
 
                 // Modern Pill Badge for Count / Syncing / Synced
                 Surface(
@@ -139,7 +148,7 @@ fun CategoryCard(
 
                             CategorySyncState.IDLE -> {
                                 Text(
-                                    text = "${category.count}",
+                                    text = NumberFormat.getNumberInstance(Locale.US).format(category.count),
                                     color = category.accentColor,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
